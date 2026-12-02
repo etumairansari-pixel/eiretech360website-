@@ -32,6 +32,55 @@ export type BlogPost = {
 
 const SITE_URL = site.url.replace(/\/$/, "");
 
+type InternalLink = { label: string; href: string };
+
+/**
+ * Spreadsheet-directed links that belong in long-form article copy. The
+ * helper below links just the first unlinked text occurrence, never a heading,
+ * attribute or an existing anchor.
+ */
+const INTERNAL_BLOG_LINKS: Record<string, InternalLink[]> = {
+  "what-actually-makes-digital-marketing-work": [
+    {
+      label: "Content Strategy and Creation",
+      href: "https://eiretech360.com/services/content-marketing",
+    },
+  ],
+  "are-you-losing-time-to-manual-tasks": [
+    {
+      label: "Workflow and Process Automation",
+      href: "https://eiretech360.com/services/workflow-automation",
+    },
+  ],
+};
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function linkFirstTextOccurrence(html: string, link: InternalLink) {
+  let linked = false;
+  const phrase = escapeRegExp(link.label);
+  const expression = new RegExp(`(^|[^\\p{L}\\p{N}])(${phrase})(?![\\p{L}\\p{N}])`, "iu");
+
+  // Splitting around tags and complete anchors keeps existing links intact and
+  // ensures we never turn text inside an HTML attribute into a hyperlink.
+  return html
+    .split(/(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>)/gi)
+    .map((part) => {
+      if (linked || part.startsWith("<")) return part;
+      return part.replace(expression, (match, before: string, label: string) => {
+        linked = true;
+        return `${before}<a href="${link.href}">${label}</a>`;
+      });
+    })
+    .join("");
+}
+
+function applyInternalLinks(slug: string, html: string) {
+  return (INTERNAL_BLOG_LINKS[slug] ?? []).reduce(linkFirstTextOccurrence, html);
+}
+
 /** "2026-10-15" as "15 October 2026", without the visitor's time zone moving the day. */
 function formatDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
@@ -50,7 +99,7 @@ export const posts: BlogPost[] = (raw as BlogPostContent[])
   .map((post, index) => ({ post, index }))
   .sort((a, b) => b.post.date.localeCompare(a.post.date) || a.index - b.index)
   .map(({ post }) => {
-    const html = sanitizeBlogHtml(post.body);
+    const html = sanitizeBlogHtml(applyInternalLinks(post.slug, post.body));
     return {
       slug: post.slug,
       path: `/blog/${post.slug}`,

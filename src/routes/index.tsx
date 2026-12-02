@@ -194,6 +194,7 @@ function CampaignBanner() {
 function Home() {
   const mission = homePage.mission;
   const why = homePage.why;
+  const [beforeWebDevelopment, afterWebDevelopment] = mission.body.split("web development");
   return (
     <Shell>
       <div className="dm-site">
@@ -257,7 +258,14 @@ function Home() {
                 <Highlight text={mission.title} />
               </h2>
               <p>
-                <Highlight text={mission.body} />
+                <Highlight text={beforeWebDevelopment} />
+                <a
+                  href="/services/website-development"
+                  className="underline decoration-brand-primary/40 underline-offset-4 hover:text-brand-primary-text"
+                >
+                  web development
+                </a>
+                <Highlight text={afterWebDevelopment} />
               </p>
               <a href="/services/digital-marketing" className="dm-text-link">
                 Explore digital marketing
