@@ -9,7 +9,11 @@
     "eyebrow": "Careers & internships",
     "title": "Start your [g]digital chapter.[/g]",
     "subtitle": "A welcoming starting point for students, graduates and early-career talent ready to learn through digital work, creative thinking and practical collaboration.",
-    "tags": ["Internships", "Early-career", "Digital skills"],
+    "tags": [
+      "Internships",
+      "Early-career",
+      "Digital skills"
+    ],
     "actionLabel": "Email the careers team"
   },
   "image": {

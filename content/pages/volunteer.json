@@ -9,7 +9,11 @@
     "eyebrow": "Volunteer with EireTech360",
     "title": "Share your skills. [g]Create momentum.[/g]",
     "subtitle": "We warmly welcome people who want to share their skills, curiosity and energy with the EireTech360 Ireland chapter.",
-    "tags": ["Community-minded", "Skills sharing", "Ireland chapter"],
+    "tags": [
+      "Community-minded",
+      "Skills sharing",
+      "Ireland chapter"
+    ],
     "actionLabel": "Email to volunteer"
   },
   "image": {
