@@ -47,6 +47,8 @@ Options -MultiViews
   # The host deployment excludes dot-directories. Keep the standards well-known
   # endpoint available by serving the public catalog file through this rewrite.
   RewriteRule ^\.well-known/ai-catalog\.json$ ai-catalog.json [L]
+  # ARD v0.91 uses ard.json as the current well-known discovery endpoint.
+  RewriteRule ^\.well-known/ard\.json$ ard.json [L]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
