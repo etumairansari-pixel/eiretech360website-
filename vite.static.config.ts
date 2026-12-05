@@ -469,13 +469,11 @@ function prerenderRoutes(): Plugin {
         const file = path.join(outDir, "index.html");
         const html = fs.readFileSync(file, "utf8");
         const body = stripHoistedTags(await render("/"));
-        fs.writeFileSync(
-          file,
-          html.replace(
-            STATIC_SHELL,
-            `<div id="shell" style="overflow-y:auto;background:#fff">${body}</div>`,
-          ),
+        const rendered = html.replace(
+          STATIC_SHELL,
+          `<div id="shell" style="overflow-y:auto;background:#fff">${body}</div>`,
         );
+        fs.writeFileSync(file, homeHeroPreload(rendered));
         routes.push({ url: "/", file: "index.html" });
       }
 
@@ -501,13 +499,12 @@ function prerenderRoutes(): Plugin {
 }
 
 /**
- * The service catalogue is fully prerendered, so visitors can read and use it
- * before React starts. On a direct service-page visit, defer third-party
- * tracking until an interaction rather than make
- * Meta and GTM compete with the first paint and LCP image. Other routes,
- * including Contact, keep their existing tracking behaviour.
+ * The homepage and service catalogue are fully prerendered, so visitors can
+ * read and use them before React starts. Defer third-party tracking until an
+ * interaction rather than make Meta and GTM compete with the first paint and
+ * LCP image. Other routes, including Contact, keep their existing behaviour.
  */
-const DEFERRED_SERVICE_TRACKING = `<script>
+const DEFERRED_INTERACTION_TRACKING = `<script>
 (() => {
   let started = false;
   const start = () => {
@@ -590,23 +587,58 @@ function serviceLcpPreload(html: string) {
   return html.replace("<style>", `${preload}\n    <style>`);
 }
 
-function deferServiceTracking(): Plugin {
+/**
+ * The homepage hero is a responsive picture. Preload only the candidate that
+ * matches the current viewport so the first poster can paint before the large
+ * inlined stylesheet finishes parsing, without making a phone fetch desktop
+ * artwork as well.
+ */
+function homeHeroPreload(html: string) {
+  if (html.includes('data-home-hero-preload')) return html;
+
+  const mobile = html.match(
+    /<source\s+media="\(max-width: 767px\)"\s+srcSet="([^"]+)"\s*\/>/,
+  )?.[1];
+  const desktop = html.match(/<img\b(?=[^>]*fetchpriority="high")[^>]*\bsrc="([^"]+)"[^>]*>/i)?.[1];
+  if (!mobile && !desktop) return html;
+
+  const preloads = [
+    mobile
+      ? `<link data-home-hero-preload rel="preload" as="image" href="${mobile}" media="(max-width: 767px)" fetchpriority="high" />`
+      : "",
+    desktop
+      ? `<link data-home-hero-preload rel="preload" as="image" href="${desktop}" media="(min-width: 768px)" fetchpriority="high" />`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n    ");
+
+  return html.replace("<style>", `${preloads}\n    <style>`);
+}
+
+function deferInteractiveRuntime(): Plugin {
   return {
-    name: "defer-service-tracking",
+    name: "defer-interactive-runtime",
     apply: "build",
     closeBundle() {
       const outDir = path.resolve(rootDir, "dist-static");
-      const serviceRoutes = staticRouteMeta.filter(
-        (route) => route.key === "services" || route.key.startsWith("service:"),
-      );
+      const interactivePages = [
+        { file: path.join(outDir, "index.html"), label: "index.html", isService: false },
+        ...staticRouteMeta
+          .filter((route) => route.key === "services" || route.key.startsWith("service:"))
+          .map((route) => ({
+            file: path.join(outDir, route.slug, "index.html"),
+            label: `${route.slug}/index.html`,
+            isService: true,
+          })),
+      ];
 
-      for (const route of serviceRoutes) {
-        const file = path.join(outDir, route.slug, "index.html");
+      for (const { file, label, isService } of interactivePages) {
         if (!fs.existsSync(file)) continue;
 
         const html = fs.readFileSync(file, "utf8");
         const runtime = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/);
-        if (!runtime) throw new Error(`${route.slug}/index.html: service runtime entry not found`);
+        if (!runtime) throw new Error(`${label}: interactive runtime entry not found`);
 
         const withoutImmediateTracking = html
           .replace(/\s*<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/, "")
@@ -616,13 +648,14 @@ function deferServiceTracking(): Plugin {
             "",
           )
           .replace(/\s*<noscript>\s*<img[\s\S]*?facebook\.com\/tr\?[^]*?<\/noscript>/, "")
+          .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
           .replace(runtime[0], deferredServiceHydration(runtime[1]));
 
         const deferred = withoutImmediateTracking.replace(
           "</head>",
-          `${DEFERRED_SERVICE_TRACKING}\n  </head>`,
+          `${DEFERRED_INTERACTION_TRACKING}\n  </head>`,
         );
-        fs.writeFileSync(file, serviceLcpPreload(deferred));
+        fs.writeFileSync(file, isService ? serviceLcpPreload(deferred) : deferred);
       }
     },
   };
@@ -641,7 +674,7 @@ export default defineConfig({
     inlineStylesheet(),
     emitStaticRouteMetaPages(),
     generateRoutingFiles(),
-    deferServiceTracking(),
+    deferInteractiveRuntime(),
     // Rollup runs closeBundle hooks in reverse plugin order. Put the
     // post-render service pass first here so it sees each fully-rendered page.
     prerenderRoutes(),
