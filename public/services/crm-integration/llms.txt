@@ -1,0 +1,35 @@
+# EireTech360 — CRM Integration & Implementation
+
+> CRM implementation and integration services for businesses in Ireland, Europe and the USA, connecting customer information, sales processes and marketing systems.
+
+EireTech360 is a digital growth and automation partner. CRM projects are tailored to existing business processes, technology and reporting needs.
+
+## Primary resource
+
+- [CRM Integration & Implementation](https://eiretech360.com/services/crm-integration): Official service overview, implementation approach and frequently asked questions.
+
+## Service scope
+
+- CRM setup: configure records, custom fields, pipelines, permissions and dashboards.
+- Business system integration: connect websites, email platforms, e-commerce, scheduling, accounting, support applications and APIs.
+- Supported platforms: HubSpot, Salesforce, Microsoft Dynamics 365, Zoho CRM and Pipedrive.
+- Data migration: organise, clean and map customer and opportunity records.
+- Workflow automation: lead routing, reminders, notifications and segmentation.
+- Website integration: transfer enquiries and quote requests into the CRM.
+- Sales reporting: monitor opportunities, deal values, conversions and pipeline progress.
+- CRM consulting: assess existing configurations and improve workflows and reporting.
+- Regional support: Ireland, Europe and the USA; consider applicable GDPR and data protection requirements.
+
+## Related services
+
+- [Lead Nurturing](https://eiretech360.com/services/lead-nurturing): Structured prospect follow-up and sales handoff.
+- [Workflow Automation](https://eiretech360.com/services/workflow-automation): Connected business processes and reduced manual work.
+- [Email Marketing](https://eiretech360.com/services/email-marketing): Email campaigns and automated communication.
+- [All Services](https://eiretech360.com/services): Overview of company capabilities.
+
+## Company and contact
+
+- [EireTech360](https://eiretech360.com/): Official company website.
+- [Contact EireTech360](https://eiretech360.com/contact): Discuss CRM requirements and project scope.
+- Email: info@eiretech360.com
+- Phone: +1 (202) 369-4980

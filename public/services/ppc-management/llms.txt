@@ -1,0 +1,38 @@
+# EireTech360 - PPC Management
+
+> EireTech360 provides pay-per-click (PPC) management for businesses in Ireland, Europe and the USA, with campaigns designed around qualified leads, conversions and return on advertising spend.
+
+The PPC approach starts with business objectives, audience research and existing marketing activity. Campaign planning, launch and ongoing optimisation focus on measurable commercial outcomes rather than clicks alone.
+
+## Primary page
+
+- [PPC Management](https://eiretech360.com/services/ppc-management): Official paid advertising service overview, campaign approach and frequently asked questions.
+
+## PPC capabilities
+
+- Google Ads: Search, Performance Max, Shopping, Display, YouTube and remarketing campaigns, depending on business needs.
+- Meta Ads: Paid advertising on Facebook and Instagram.
+- LinkedIn Ads: B2B advertising campaigns.
+- Audience and keyword research: Search intent, match types, negative keywords, geographic targeting and audience signals.
+- Landing page optimisation: Align landing pages with campaign objectives and conversions.
+- Conversion measurement: Cost per lead, conversions, customer acquisition and return on ad spend (ROAS).
+- Ongoing campaign optimisation: Review search terms, bids, budgets and conversion performance to reduce wasted spending.
+
+## Related services
+
+- [SEO Services](https://eiretech360.com/services/seo-services): Organic search visibility.
+- [Social Media Marketing](https://eiretech360.com/services/social-media-marketing): Social engagement and marketing.
+- [Content Marketing](https://eiretech360.com/services/content-marketing): Content strategy and creation.
+- [All Services](https://eiretech360.com/services): Company service portfolio.
+
+## Contact and enquiries
+
+- [Contact EireTech360](https://eiretech360.com/contact): Discuss business objectives, website, target markets and campaign requirements.
+- [Official website](https://eiretech360.com/): Company information.
+
+Email: info@eiretech360.com
+Phone: +1 (202) 369-4980
+
+## Optional
+
+- [Main llms.txt](https://eiretech360.com/llms.txt): Website-wide information for language models.

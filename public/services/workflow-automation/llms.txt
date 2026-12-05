@@ -1,0 +1,35 @@
+# EireTech360 - Workflow Automation
+
+> EireTech360 provides workflow and business process automation for businesses in Ireland, Europe and the USA, connecting existing systems to reduce manual tasks and improve operational efficiency.
+
+Automation is designed around existing business processes, with human oversight where needed. Solutions may use rule-based or AI-assisted approaches depending on the task.
+
+## Primary service
+
+- [Workflow Automation](https://eiretech360.com/services/workflow-automation): Process mapping, system integrations, repetitive task automation, implementation and ongoing review.
+
+## Service capabilities
+
+- Business process automation: Identify bottlenecks and suitable automation opportunities.
+- Task automation: Streamline data entry, document handling, invoice workflows, reminders and notifications.
+- Systems integration: Connect compatible CRM, email, accounting, spreadsheet, project management and e-commerce applications.
+- CRM and sales automation: Capture and route leads, update records and trigger follow-up tasks.
+- Approval automation: Route requests, send reminders and escalate outstanding approvals.
+- Reporting automation: Collect and process information from connected sources for dashboards and reports.
+- AI-assisted automation: Classify, summarise and extract information from documents and messages when appropriate.
+- Customer onboarding: Coordinate forms, communications, internal tasks and account updates.
+- Workflow reliability: Testing, exception handling, monitoring and iterative improvements.
+- Data protection: Consider applicable GDPR requirements when processing personal information in Ireland and the EU.
+
+## Related services
+
+- [CRM Integration](https://eiretech360.com/services/crm-integration): Connect customer management systems and business processes.
+- [Lead Nurturing](https://eiretech360.com/services/lead-nurturing): Support consistent prospect follow-up.
+- [All Services](https://eiretech360.com/services): Explore EireTech360's wider digital services.
+
+## Company and contact
+
+- [EireTech360](https://eiretech360.com/): Digital growth and automation partner.
+- Email: info@eiretech360.com
+- Telephone: +1 (202) 369-4980
+- Markets served: Ireland, Europe and the United States.
