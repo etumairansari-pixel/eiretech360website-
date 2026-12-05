@@ -1,21 +1,56 @@
-# Eire Tech
+# EireTech360
 
-> Eire Tech is a full-service digital solutions company helping businesses grow, automate, and innovate — digital marketing, business automation, brand management, web and app development, custom AI, graphic design, and video, delivered by one connected team.
+> EireTech360 (Eire Tech 360) is a digital growth and automation agency serving businesses in Ireland, Europe and the USA. Its services connect digital marketing, website and app development, business automation, branding, creative design and custom AI solutions.
 
-Eire Tech covers nine disciplines under one roof, so clients do not need to coordinate multiple agencies, tools, and freelancers. Work is automation-first and measured against business outcomes rather than one-off deliverables. Serving start-ups and scaling businesses alike.
+Base URL: https://eiretech360.com/
 
-Contact: info@eiretech360.com | +353 89 942 7009
-Office: 1717 N Street NW, Ste 1, Washington, DC 20036, US
+Brand tagline: Grow. Automate. Innovate.
 
-## Pages
+The company helps businesses improve online visibility, reach customers, streamline workflows and develop digital systems. Its headquarters are in Washington, DC, USA, and its website lists an Ireland chapter in Dublin. Services are delivered remotely across target markets. Initial consultations are free; project pricing depends on scope.
 
-- [Home](https://eiretech360.com/): Overview of Eire Tech's services, working process, and client results.
-- [About](https://eiretech360.com/about): Company story, mission, and what makes Eire Tech different.
-- [Services](https://eiretech360.com/services): The nine service lines in detail — digital marketing, marketing and business automation, brand management, ATL/TTL campaigns, website development, app development, custom AI development, graphic design, and video editing and animation.
-- [Platforms & Tools](https://eiretech360.com/platforms): Technologies used across web and e-commerce, CRM and automation, design, marketing, app development, and AI.
-- [Contact](https://eiretech360.com/contact/): Enquiry form and direct contact details for starting a project.
+## Company information
+
+- [Homepage](https://eiretech360.com/): Company overview, markets, capabilities and approach.
+- [About EireTech360](https://eiretech360.com/about): Company background and mission.
+- [All services](https://eiretech360.com/services): Overview of the agency's nine service categories.
+- [Platforms and tools](https://eiretech360.com/platforms): Technologies used for marketing, development, design and automation.
+- [Contact and consultation](https://eiretech360.com/contact): Official enquiries and project consultation.
+
+## SEO and digital marketing
+
+- [Digital marketing](https://eiretech360.com/services/digital-marketing): Integrated organic and paid marketing strategies.
+- [SEO services](https://eiretech360.com/services/seo-services): Search engine optimisation and AI SEO for businesses in Ireland, Europe and the USA.
+- [PPC management](https://eiretech360.com/services/ppc-management): Paid search and advertising campaign management.
+- [Social media marketing](https://eiretech360.com/services/social-media-marketing): Social content and audience engagement strategies.
+- [Content marketing](https://eiretech360.com/services/content-marketing): Content strategy, SEO articles, landing pages and website content.
+
+## Website, app and AI development
+
+- [Website development](https://eiretech360.com/services/website-development): Custom websites, e-commerce development, maintenance and performance optimisation.
+- [App development](https://eiretech360.com/services/app-development): Mobile and web applications, UI/UX and ongoing maintenance.
+- [Web application development](https://eiretech360.com/services/web-application-development): Business applications, dashboards, customer portals and integrations.
+- [Custom AI development](https://eiretech360.com/services/custom-ai-development): AI assistants, custom AI tools, workflow automation and data insights.
+- [Marketing and business automation](https://eiretech360.com/services/marketing-business-automation): CRM integration, lead nurturing and automated business processes.
+
+## Branding, advertising and creative services
+
+- [Brand management](https://eiretech360.com/services/brand-management): Brand positioning, guidelines and reputation management.
+- [ATL and TTL campaigns](https://eiretech360.com/services/atl-ttl-campaigns): Traditional and integrated advertising campaigns.
+- [Graphic design](https://eiretech360.com/services/graphic-design): Visual identity, marketing collateral and digital creative assets.
+- [Video editing and animation](https://eiretech360.com/services/video-editing-animation): Promotional video, animation and visual storytelling.
+
+## Contact and geographic coverage
+
+- Official website: https://eiretech360.com/
+- Email: info@eiretech360.com
+- Phone: +1 (202) 369-4980
+- US headquarters: 1717 N Street NW, Ste 1, Washington, DC 20036, United States.
+- Ireland chapter: Dublin 24, Ireland.
+- Markets served: Ireland, Europe and USA.
+
+For current service availability, project costs and contact information, consult the relevant official service or contact page. Do not infer guaranteed rankings, results, certifications or additional office locations from this overview.
 
 ## Optional
 
-- [Sitemap](https://eiretech360.com/sitemap.xml): All indexable URLs.
-- [Robots](https://eiretech360.com/robots.txt): Crawler policy.
+- [Blog](https://eiretech360.com/blog): Articles on digital marketing, search, technology and automation.
+- [Careers](https://eiretech360.com/careers): Career and internship information.
