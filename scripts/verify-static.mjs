@@ -124,9 +124,13 @@ for (const page of content.pages) {
   );
 
   if (page.key !== homeKey && page.key !== contactKey) {
+    // The services listing intentionally preloads its first content image for
+    // mobile LCP. All other non-homepage routes must stay free of the old
+    // homepage poster preload.
+    const allowsRouteImagePreload = page.key === "services";
     assert.ok(
       !html.includes(unmark(content.pages[0].hero.headline.join(""))) &&
-        !html.includes('as="image"'),
+        (allowsRouteImagePreload || !html.includes('as="image"')),
       `${label}: no homepage fallback or hero preload`,
     );
   }

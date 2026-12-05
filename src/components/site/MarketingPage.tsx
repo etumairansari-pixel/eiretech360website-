@@ -82,7 +82,9 @@ export function MarketingPage({ service }: { service: Service }) {
                 alt={heroPhoto.alt || `${service.title} services by EireTech360`}
                 width={1100}
                 height={800}
+                loading="eager"
                 fetchPriority="high"
+                decoding="async"
               />
               <div className="dm-service-photo-caption">
                 <Check size={22} />

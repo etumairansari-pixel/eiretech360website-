@@ -6,6 +6,7 @@ import { Highlight } from "@/components/site/Highlight";
 import { Reveal } from "@/components/site/primitives";
 import { services } from "@/content/services";
 import { projectsFor } from "@/content/projects";
+import { serviceCardImage } from "@/content/service-card-images";
 import { projectAnchor } from "@/components/site/ProjectShowcase";
 import "@/components/site/SectionLink";
 import { headFor, pathFor } from "@/content";
@@ -32,14 +33,22 @@ function ServicesPage() {
         <div className="mx-auto max-w-7xl space-y-6 px-6">
           {mainServices.map((s, i) => {
             const Icon = s.icon;
+            const cardImage = serviceCardImage(s.slug, s.img);
             return (
               <Reveal key={s.title}>
-                <article className="group grid overflow-hidden rounded-3xl border border-brand-line bg-brand-surface lg:grid-cols-[.8fr_1.2fr]">
+                <article
+                  className={`service-listing-card group grid overflow-hidden rounded-3xl border border-brand-line bg-brand-surface lg:grid-cols-[.8fr_1.2fr]${i > 0 ? " service-listing-card--deferred" : ""}`}
+                >
                   <div className="relative min-h-64 overflow-hidden">
                     <img
-                      src={s.img}
+                      src={cardImage.src}
+                      srcSet={cardImage.srcSet}
+                      sizes="(min-width: 1024px) 34vw, calc(100vw - 3rem)"
                       alt={`${s.title} services`}
-                      loading="lazy"
+                      width={960}
+                      height={720}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       decoding="async"
                       className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                     />

@@ -5,7 +5,6 @@ import { Shell } from "@/components/site/Shell";
 import { FinalCTA } from "@/components/site/FinalCTA";
 import { Highlight } from "@/components/site/Highlight";
 import { Reveal, SectionLabel } from "@/components/site/primitives";
-import { LogoMark } from "@/components/Logo";
 import { DesignGallery } from "@/components/site/DesignGallery";
 import { ReelGallery } from "@/components/site/ReelGallery";
 import { ProjectShowcase, projectAnchor } from "@/components/site/ProjectShowcase";
@@ -171,11 +170,6 @@ function ServiceDetailPage() {
       <section className="relative overflow-hidden pb-16 pt-36">
         <div className="grid-bg pointer-events-none absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
         <div className="pointer-events-none absolute -top-40 left-1/2 -z-10 size-[620px] -translate-x-1/2 rounded-full bg-brand-primary/15 blur-[130px]" />
-        <LogoMark
-          className="pointer-events-none absolute -right-16 top-20 -z-10 size-72 rotate-12 opacity-[0.035] md:right-10 md:size-[28rem]"
-          title=""
-        />
-
         <div className="mx-auto max-w-7xl px-6">
           <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-brand-muted">
@@ -225,7 +219,7 @@ function ServiceDetailPage() {
                   <Highlight text={service.headline} />
                 </p>
               )}
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-brand-muted">
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
                 <Highlight text={service.desc} />
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -245,12 +239,14 @@ function ServiceDetailPage() {
               </div>
             </div>
 
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-brand-line">
+            <div className="relative hidden aspect-[4/3] overflow-hidden rounded-3xl border border-brand-line sm:block">
               <img
                 src={service.img}
                 alt={`${service.title} services by ${site.name}`}
                 width={1200}
                 height={900}
+                loading="eager"
+                fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
               />
@@ -344,7 +340,7 @@ function ServiceDetailPage() {
 
       {/* Overview */}
       {service.intro.length ? (
-        <section className="py-16">
+        <section className="service-detail-deferred py-16">
           <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[.8fr_1.2fr]">
             <div>
               <SectionLabel>Overview</SectionLabel>
@@ -364,7 +360,7 @@ function ServiceDetailPage() {
       ) : null}
 
       {/* One section per bullet point */}
-      <section className="pb-16">
+      <section className="service-detail-deferred pb-16">
         <div className="mx-auto max-w-7xl space-y-5 px-6">
           {service.sections.map((section, i) => (
             <article
@@ -445,7 +441,7 @@ function ServiceDetailPage() {
 
       {/* Why choose us */}
       {service.benefits.length ? (
-        <section className="py-16">
+        <section className="service-detail-deferred py-16">
           <div className="mx-auto max-w-7xl px-6">
             <Reveal>
               <div className="rounded-3xl border border-brand-line bg-brand-surface p-8 md:p-12">
@@ -471,7 +467,7 @@ function ServiceDetailPage() {
 
       {/* FAQs */}
       {service.faqs.length ? (
-        <section className="py-16">
+        <section className="service-detail-deferred py-16">
           <div className="mx-auto max-w-4xl px-6">
             <SectionLabel>FAQs</SectionLabel>
             <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">
@@ -498,7 +494,7 @@ function ServiceDetailPage() {
       ) : null}
 
       {/* Other services */}
-      <section className="py-16">
+      <section className="service-detail-deferred py-16">
         <div className="mx-auto max-w-7xl px-6">
           <SectionLabel>Explore more</SectionLabel>
           <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Other services</h2>

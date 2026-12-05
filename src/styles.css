@@ -4,6 +4,22 @@
 @import "tw-animate-css";
 @import "./reference-ui.css";
 
+/* Rendering the complete service catalogue is useful for search and for users
+   who scroll through it, but the cards below the first viewport do not need a
+   style/layout pass before they are near the screen. */
+.service-listing-card--deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* Detail-page sections below the first viewport do not need layout or paint
+ * work until a visitor reaches them. The reserved height keeps scrolling
+ * stable while preserving all server-rendered, crawlable content. */
+.service-detail-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 .marketing-hero {

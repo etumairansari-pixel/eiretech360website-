@@ -158,6 +158,7 @@ export function EditorialServicePage({ service }: { service: Service }) {
                 alt={photo.heroAlt}
                 width={1200}
                 height={900}
+                loading="eager"
                 fetchPriority="high"
                 decoding="async"
               />

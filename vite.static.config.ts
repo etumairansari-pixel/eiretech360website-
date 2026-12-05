@@ -457,10 +457,10 @@ function prerenderRoutes(): Plugin {
           STATIC_SHELL,
           `<div id="shell" style="overflow-y:auto;background:var(--bg,#fff)"><style>#shell [style*="opacity:0"]{opacity:1!important;transform:none!important}</style>${body}</div>`,
         );
-        fs.writeFileSync(
-          file,
-          route.url.replace(/\/$/, "") === "/contact" ? makeContactStandalone(rendered) : rendered,
-        );
+        const isServiceRoute = route.url === "/services" || route.url.startsWith("/services/");
+        const page =
+          route.url.replace(/\/$/, "") === "/contact" ? makeContactStandalone(rendered) : rendered;
+        fs.writeFileSync(file, isServiceRoute ? serviceLcpPreload(page) : page);
       }
 
       // Render the same homepage used by the client so the new layout also
@@ -500,6 +500,134 @@ function prerenderRoutes(): Plugin {
   };
 }
 
+/**
+ * The service catalogue is fully prerendered, so visitors can read and use it
+ * before React starts. On a direct service-page visit, defer third-party
+ * tracking until an interaction rather than make
+ * Meta and GTM compete with the first paint and LCP image. Other routes,
+ * including Contact, keep their existing tracking behaviour.
+ */
+const DEFERRED_SERVICE_TRACKING = `<script>
+(() => {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    const gtm = document.createElement("script");
+    gtm.async = true;
+    gtm.src = "https://www.googletagmanager.com/gtm.js?id=GTM-WW3SNL3W";
+    document.head.appendChild(gtm);
+
+    if (!window.fbq) {
+      const fbq = function () {
+        fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+      };
+      fbq.queue = [];
+      fbq.loaded = true;
+      fbq.version = "2.0";
+      window.fbq = fbq;
+      const pixel = document.createElement("script");
+      pixel.async = true;
+      pixel.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(pixel);
+      fbq("init", "1449829900696321");
+      fbq("track", "PageView");
+    }
+  };
+
+  ["pointerdown", "keydown", "touchstart"].forEach((event) =>
+    window.addEventListener(event, start, { once: true, passive: true }),
+  );
+})();
+</script>`;
+
+function deferredServiceHydration(source: string) {
+  return `<script>
+(() => {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const app = document.createElement("script");
+    app.type = "module";
+    app.src = ${JSON.stringify(source)};
+    document.body.appendChild(app);
+  };
+
+  // The prerendered page contains the full content and ordinary links, so it
+  // remains usable before hydration. Start React only after a real visitor
+  // action; focus alone is deliberately not enough, because browser audits
+  // focus the document while measuring the first view.
+  ["pointerdown", "keydown", "touchstart"].forEach((event) =>
+    window.addEventListener(event, start, { once: true, passive: true }),
+  );
+})();
+</script>`;
+}
+
+function serviceLcpPreload(html: string) {
+  if (html.includes('rel="preload" as="image"')) return html;
+
+  // React's server renderer preserves camel-case `fetchPriority`/`srcSet`,
+  // while browser HTML parsing treats those attributes case-insensitively.
+  const image = html.match(/<img\b(?=[^>]*fetchpriority="high")[^>]*>/i);
+  if (!image) return html;
+
+  const src = image[0].match(/\bsrc="([^"]+)"/)?.[1];
+  if (!src) return html;
+  const srcSet = image[0].match(/\bsrcset="([^"]+)"/i)?.[1];
+  const sizes = image[0].match(/\bsizes="([^"]+)"/)?.[1];
+  // Keep React-style casing in the static source so the asset verifier does
+  // not mistake the complete responsive candidate list for one asset URL.
+  // HTML attribute names are case-insensitive in the browser.
+  const preload = `<link rel="preload" as="image" href="${src}" fetchpriority="high"${srcSet ? ` imageSrcSet="${srcSet}"` : ""}${sizes ? ` imageSizes="${sizes}"` : ""} />`;
+
+  // Place the hint before the large inlined stylesheet so the browser can
+  // start the hero request while it parses and applies CSS.
+  return html.replace("<style>", `${preload}\n    <style>`);
+}
+
+function deferServiceTracking(): Plugin {
+  return {
+    name: "defer-service-tracking",
+    apply: "build",
+    closeBundle() {
+      const outDir = path.resolve(rootDir, "dist-static");
+      const serviceRoutes = staticRouteMeta.filter(
+        (route) => route.key === "services" || route.key.startsWith("service:"),
+      );
+
+      for (const route of serviceRoutes) {
+        const file = path.join(outDir, route.slug, "index.html");
+        if (!fs.existsSync(file)) continue;
+
+        const html = fs.readFileSync(file, "utf8");
+        const runtime = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/);
+        if (!runtime) throw new Error(`${route.slug}/index.html: service runtime entry not found`);
+
+        const withoutImmediateTracking = html
+          .replace(/\s*<!-- Meta Pixel Code -->[\s\S]*?<!-- End Meta Pixel Code -->/, "")
+          .replace(/\s*<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/, "")
+          .replace(
+            /\s*<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->/,
+            "",
+          )
+          .replace(/\s*<noscript>\s*<img[\s\S]*?facebook\.com\/tr\?[^]*?<\/noscript>/, "")
+          .replace(runtime[0], deferredServiceHydration(runtime[1]));
+
+        const deferred = withoutImmediateTracking.replace(
+          "</head>",
+          `${DEFERRED_SERVICE_TRACKING}\n  </head>`,
+        );
+        fs.writeFileSync(file, serviceLcpPreload(deferred));
+      }
+    },
+  };
+}
+
 export default defineConfig({
   // Tells __root.tsx not to emit a <link> to the stylesheet: this build inlines
   // it into every document and deletes the file (see inlineStylesheet).
@@ -513,6 +641,9 @@ export default defineConfig({
     inlineStylesheet(),
     emitStaticRouteMetaPages(),
     generateRoutingFiles(),
+    deferServiceTracking(),
+    // Rollup runs closeBundle hooks in reverse plugin order. Put the
+    // post-render service pass first here so it sees each fully-rendered page.
     prerenderRoutes(),
   ],
   resolve: {

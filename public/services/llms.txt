@@ -1,0 +1,35 @@
+# EireTech360 - Services
+
+> EireTech360 provides digital marketing, technology, creative and automation services for businesses.
+
+Explore nine service categories and their capabilities through the official pages below. For SEO services, the company identifies Ireland, Europe and the USA as target markets.
+
+## Services overview
+
+- [All services](https://eiretech360.com/services): Overview of the company's digital solutions.
+
+## Marketing and brand services
+
+- [Digital Marketing](https://eiretech360.com/services/digital-marketing): SEO, local search, PPC management, social media and content marketing.
+- [Marketing & Business Automation](https://eiretech360.com/services/marketing-business-automation): CRM implementation, email and SMS campaigns, automated workflows and lead nurturing.
+- [Brand Management](https://eiretech360.com/services/brand-management): Brand positioning, guidelines, voice, consistency and reputation.
+- [ATL & TTL Campaigns](https://eiretech360.com/services/atl-ttl-campaigns): Traditional media, outdoor advertising, print and integrated campaigns.
+
+## Technology services
+
+- [Website Development](https://eiretech360.com/services/website-development): Custom websites, e-commerce, maintenance, performance and SEO optimization.
+- [App Development](https://eiretech360.com/services/app-development): iOS, Android and web applications, UI/UX and application maintenance.
+- [Custom AI Development](https://eiretech360.com/services/custom-ai-development): Chatbots, AI assistants, AI workflow automation, custom integrations and data analysis.
+
+## Creative services
+
+- [Graphic Designing](https://eiretech360.com/services/graphic-design): Visual identity, marketing collateral, social media assets and packaging.
+- [Video Editing & Animation](https://eiretech360.com/services/video-editing-animation): Promotional videos, reels, shorts, motion graphics and explainers.
+
+## Optional
+
+- [Company website](https://eiretech360.com/): Official company information.
+- [Site-wide LLM guide](https://eiretech360.com/llms.txt): Main website reference for language models, where available.
+
+Contact: info@eiretech360.com
+Phone: +1 (202) 369-4980
