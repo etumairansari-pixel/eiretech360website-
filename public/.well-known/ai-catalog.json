@@ -1,0 +1,9 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "EireTech360",
+    "identifier": "did:web:eiretech360.com",
+    "documentationUrl": "https://eiretech360.com/llms.txt"
+  },
+  "entries": []
+}
