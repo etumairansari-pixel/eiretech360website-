@@ -44,6 +44,9 @@ Options -MultiViews
   # sitemap, which name the slash-less URL. Rewriting here keeps the canonical
   # URL a direct 200.
   RewriteRule ^(%%ROUTE_SLUGS%%)/?$ $1/index.html [L]
+  # The host deployment excludes dot-directories. Keep the standards well-known
+  # endpoint available by serving the public catalog file through this rewrite.
+  RewriteRule ^\.well-known/ai-catalog\.json$ ai-catalog.json [L]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
