@@ -138,7 +138,7 @@ function github(string $method, string $path, ?array $body = null): array
 }
 
 /** Makes a server-side call to Supabase. The service key never reaches the browser. */
-function supabase(string $method, string $path): array
+function supabase(string $method, string $path, ?array $body = null): array
 {
     $handle = curl_init(rtrim(SUPABASE_URL, '/') . $path);
     $headers = [
@@ -150,6 +150,11 @@ function supabase(string $method, string $path): array
     curl_setopt($handle, CURLOPT_CUSTOMREQUEST, $method);
     curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($handle, CURLOPT_TIMEOUT, 30);
+    if ($body !== null) {
+        $headers[] = 'Content-Type: application/json';
+        $headers[] = 'Prefer: return=representation';
+        curl_setopt($handle, CURLOPT_POSTFIELDS, json_encode($body));
+    }
     curl_setopt($handle, CURLOPT_HTTPHEADER, $headers);
 
     $response = curl_exec($handle);
@@ -310,6 +315,13 @@ function validate(array $next): array
         $errors[] = 'Homepage poster: upload a desktop poster before turning it on';
     }
 
+    $contestCampaign = $next['site']['contestCampaign'] ?? null;
+    if ($contestCampaign !== null && !is_array($contestCampaign)) {
+        $errors[] = 'Contest campaign settings are invalid';
+    } elseif (is_array($contestCampaign) && isset($contestCampaign['enabled']) && !is_bool($contestCampaign['enabled'])) {
+        $errors[] = 'Contest campaign: public visibility must be on or off';
+    }
+
     $seenSlug = [];
     $seenKey  = [];
 
@@ -443,6 +455,34 @@ function validate(array $next): array
         $checkLink($page['hero']['primaryTo'] ?? null, ($route['key'] ?? '') . ': primary button link');
         $checkLink($page['hero']['secondaryTo'] ?? null, ($route['key'] ?? '') . ': secondary button link');
     }
+
+    $interns = $next['pages']['volunteer']['interns'] ?? null;
+    if ($interns !== null) {
+        if (!is_array($interns)) {
+            $errors[] = 'volunteer: intern showcase is invalid';
+        } else {
+            $need($interns['title'] ?? null, 'volunteer: intern section heading');
+            $profiles = $interns['profiles'] ?? null;
+            if (!is_array($profiles)) {
+                $errors[] = 'volunteer: intern profiles must be a list';
+            } else {
+                foreach ($profiles as $index => $profile) {
+                    $name = 'Intern profile ' . ($index + 1);
+                    if (!is_array($profile)) {
+                        $errors[] = $name . ': profile details are invalid';
+                        continue;
+                    }
+                    $need($profile['name'] ?? null, $name . ': full name');
+                    $need($profile['role'] ?? null, $name . ': internship role');
+                    $linkedin = trim((string) ($profile['linkedin'] ?? ''));
+                    if ($linkedin !== '' && !preg_match('#^https?://#i', $linkedin)) {
+                        $errors[] = $name . ': LinkedIn URL must start with http:// or https://';
+                    }
+                }
+            }
+        }
+    }
+
     if (is_array($promotion)) {
         $checkLink($promotion['link'] ?? null, 'Homepage poster link');
     }
@@ -559,7 +599,11 @@ function store_upload(array $body): string
     $stem = substr($stem !== '' ? $stem : 'image', 0, 60);
     $file = $stem . '-' . bin2hex(random_bytes(3));
 
-    $folder = ($body['target'] ?? '') === 'poster' ? 'posters' : 'blog';
+    $target = (string) ($body['target'] ?? 'blog');
+    if (!in_array($target, ['blog', 'poster'], true)) {
+        throw new RuntimeException('Choose a valid image upload destination.');
+    }
+    $folder = $target === 'poster' ? 'posters' : 'blog';
     $dir = uploads_dir($folder);
     if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
         throw new RuntimeException('Could not create the uploads folder on the server.');
@@ -727,6 +771,48 @@ if ($action === 'inquiries' && $method === 'GET') {
     }
 
     reply(200, ['inquiries' => $result['body']]);
+}
+
+if ($action === 'contest-entries' && $method === 'GET') {
+    if (!defined('SUPABASE_URL') || !defined('SUPABASE_SERVICE_ROLE_KEY')) {
+        reply(503, [
+            'ok' => false,
+            'error' => 'Contest entries are not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the admin deployment secrets, then redeploy.',
+        ]);
+    }
+
+    $query = '?select=' . rawurlencode('id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at')
+        . '&order=created_at.desc&limit=200';
+    $result = supabase('GET', '/rest/v1/contest_entries' . $query);
+    if ($result['status'] !== 200 || !is_array($result['body'])) {
+        reply(502, ['ok' => false, 'error' => 'Could not read contest entries from Supabase.']);
+    }
+    reply(200, ['entries' => $result['body']]);
+}
+
+if ($action === 'contest-entry-status' && $method === 'POST') {
+    if (!defined('SUPABASE_URL') || !defined('SUPABASE_SERVICE_ROLE_KEY')) {
+        reply(503, [
+            'ok' => false,
+            'error' => 'Contest entries are not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the admin deployment secrets, then redeploy.',
+        ]);
+    }
+    $body = request_body();
+    $id = $body['id'] ?? '';
+    $status = $body['status'] ?? '';
+    if (!is_string($id) || !preg_match('/^[0-9a-f-]{36}$/i', $id) || !in_array($status, ['pending', 'approved', 'rejected'], true)) {
+        reply(422, ['ok' => false, 'error' => 'Choose a valid entry and status.']);
+    }
+    $update = [
+        'status' => $status,
+        'approved_at' => $status === 'approved' ? gmdate('c') : null,
+        'updated_at' => gmdate('c'),
+    ];
+    $result = supabase('PATCH', '/rest/v1/contest_entries?id=eq.' . rawurlencode($id), $update);
+    if ($result['status'] !== 200) {
+        reply(502, ['ok' => false, 'error' => 'Could not update this contest entry.']);
+    }
+    reply(200, ['ok' => true]);
 }
 
 if ($action === 'content' && $method === 'GET') {

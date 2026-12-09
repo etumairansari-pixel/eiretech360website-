@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Code2,
   Compass,
+  ExternalLink,
   Handshake,
   Lightbulb,
   Mail,
@@ -9,6 +10,7 @@ import {
   Palette,
   Sparkles,
   Target,
+  UserRound,
   UsersRound,
 } from "lucide-react";
 import { Shell } from "@/components/site/Shell";
@@ -20,6 +22,12 @@ type OpportunityItem = {
   icon: string;
   title: string;
   text: string;
+};
+
+type InternProfile = {
+  name: string;
+  role: string;
+  linkedin?: string;
 };
 
 export type OpportunityContent = {
@@ -35,6 +43,11 @@ export type OpportunityContent = {
   ireland: { label: string; title: string; body: string };
   introduction: { label: string; title: string; body: string; highlights: OpportunityItem[] };
   opportunities: { label: string; title: string; body: string; items: OpportunityItem[] };
+  /** Current Ireland-based interns, managed from the Volunteer page in the admin. */
+  interns?: {
+    title: string;
+    profiles: InternProfile[];
+  };
   companion: { label: string; title: string; body: string; linkLabel: string; linkTo: string };
   cta: { label: string; title: string; body: string; buttonLabel: string };
   emailSubject: string;
@@ -59,12 +72,13 @@ function itemIcon(name: string) {
 /** A concise, people-first page inspired by editorial careers-page layouts. */
 export function OpportunityPage({ content }: { content: OpportunityContent }) {
   const mailto = `mailto:${content.email}?subject=${encodeURIComponent(content.emailSubject)}`;
+  const interns = content.interns?.profiles?.filter((profile) => profile.name.trim()) ?? [];
 
   return (
     <Shell>
       <section className="relative isolate overflow-hidden bg-[#edf7f5] pb-16 pt-32 text-[#071d39] md:pb-20 md:pt-36">
         <div className="relative mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,.72fr)] lg:items-center">
-          <Reveal>
+          <Reveal immediate>
             <p className="inline-flex items-center gap-2 border-l-2 border-[#98be3e] pl-3 text-sm font-bold uppercase tracking-[0.16em] text-[#1b5b91]">
               <Sparkles className="size-4 text-[#8caf2f]" aria-hidden />
               {content.hero.eyebrow}
@@ -77,7 +91,10 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
             </p>
             <div className="mt-7 flex flex-wrap gap-2" aria-label="Opportunity themes">
               {content.hero.tags.map((tag) => (
-                <span key={tag} className="rounded-full border border-[#0d3457]/15 bg-white/70 px-3.5 py-2 text-sm font-semibold text-[#183957]">
+                <span
+                  key={tag}
+                  className="rounded-full border border-[#0d3457]/15 bg-white/70 px-3.5 py-2 text-sm font-semibold text-[#183957]"
+                >
                   {tag}
                 </span>
               ))}
@@ -90,14 +107,17 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
               {content.hero.actionLabel}
             </a>
             <p className="mt-4 text-base text-[#36516b]">
-              Or email us directly: {" "}
-              <a href={mailto} className="font-bold text-[#175c98] underline decoration-[#a6cb46] decoration-2 underline-offset-4 hover:text-[#071d39]">
+              Or email us directly:{" "}
+              <a
+                href={mailto}
+                className="font-bold text-[#175c98] underline decoration-[#a6cb46] decoration-2 underline-offset-4 hover:text-[#071d39]"
+              >
                 {content.email}
               </a>
             </p>
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal immediate delay={0.1}>
             <div className="relative mx-auto w-full max-w-[29rem] lg:ml-auto">
               <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white p-2 shadow-[0_26px_70px_rgba(7,29,57,.18)]">
                 <img
@@ -111,7 +131,9 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
               </div>
               <div className="absolute -bottom-4 -left-4 max-w-[15rem] rounded-2xl border border-[#0d3457]/10 bg-[#071d39] px-5 py-4 text-white shadow-[0_16px_30px_rgba(7,29,57,.2)] md:-left-10">
                 <p className="text-sm font-bold text-[#d9ff5e]">{content.ireland.label}</p>
-                <p className="mt-1 text-sm leading-relaxed text-blue-100">{content.ireland.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-blue-100">
+                  {content.ireland.title}
+                </p>
               </div>
             </div>
           </Reveal>
@@ -120,7 +142,7 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
 
       <section className="py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <Reveal>
+          <Reveal immediate>
             <div className="max-w-3xl">
               <SectionLabel>{content.introduction.label}</SectionLabel>
               <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-brand-text md:text-5xl">
@@ -135,12 +157,14 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
             {content.introduction.highlights.map((highlight, index) => {
               const Icon = itemIcon(highlight.icon);
               return (
-                <Reveal key={highlight.title} delay={index * 0.08}>
+                <Reveal immediate key={highlight.title} delay={index * 0.08}>
                   <article className="max-w-sm">
                     <div className="grid size-12 place-items-center rounded-xl bg-[#e7f1f5] text-[#1b6cad]">
                       <Icon className="size-6" aria-hidden />
                     </div>
-                    <h3 className="mt-5 text-xl font-bold leading-snug text-brand-text">{highlight.title}</h3>
+                    <h3 className="mt-5 text-xl font-bold leading-snug text-brand-text">
+                      {highlight.title}
+                    </h3>
                     <p className="mt-2 leading-relaxed text-brand-muted">{highlight.text}</p>
                   </article>
                 </Reveal>
@@ -150,9 +174,53 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
         </div>
       </section>
 
+      {content.interns && interns.length > 0 ? (
+        <section className="border-y border-brand-line bg-brand-surface py-14 md:py-16">
+          <div className="mx-auto max-w-7xl px-6">
+            <Reveal immediate>
+              <div className="border-b border-brand-line pb-7 text-center">
+                <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-brand-text md:text-5xl">
+                  <Highlight text={content.interns.title} />
+                </h2>
+              </div>
+            </Reveal>
+
+            <div className="mt-8 grid gap-x-4 gap-y-9 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+              {interns.map((profile, index) => (
+                <Reveal immediate key={`${profile.name}-${index}`} delay={index * 0.06}>
+                  <article className="group flex h-full flex-col items-center px-2 py-1 text-center">
+                    <span
+                      className="intern-person-icon grid size-20 place-items-center border border-brand-line bg-brand-elevated text-brand-primary-text shadow-[0_8px_22px_color-mix(in_oklab,var(--brand-blue)_10%,transparent)] transition group-hover:border-brand-primary/45"
+                      aria-hidden
+                    >
+                      <UserRound className="size-10" strokeWidth={1.45} />
+                    </span>
+                    <h3 className="mt-4 text-base font-extrabold tracking-tight text-brand-text">
+                      {profile.name}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-brand-muted">{profile.role}</p>
+                    {profile.linkedin ? (
+                      <a
+                        href={profile.linkedin}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-brand-primary-text underline decoration-brand-accent decoration-2 underline-offset-4 hover:text-brand-text"
+                      >
+                        <ExternalLink className="size-4" aria-hidden />
+                        View LinkedIn profile
+                      </a>
+                    ) : null}
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="bg-[#e7f1f5] py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <Reveal>
+          <Reveal immediate>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,.55fr)] lg:items-end">
               <div>
                 <SectionLabel>{content.opportunities.label}</SectionLabel>
@@ -169,7 +237,7 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
             {content.opportunities.items.map((item, index) => {
               const Icon = itemIcon(item.icon);
               return (
-                <Reveal key={item.title} delay={index * 0.07}>
+                <Reveal immediate key={item.title} delay={index * 0.07}>
                   <Spotlight className="h-full rounded-2xl border border-[#0d3457]/10 bg-white p-6 shadow-[0_12px_28px_rgba(7,29,57,.05)]">
                     <Icon className="size-7 text-[#2578c8]" aria-hidden />
                     <h3 className="mt-5 text-xl font-bold text-brand-text">{item.title}</h3>
@@ -184,8 +252,10 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
 
       <section className="bg-[#071d39] py-16 text-white md:py-20">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,.55fr)] lg:items-center">
-          <Reveal>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#d9ff5e]">{content.cta.label}</p>
+          <Reveal immediate>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#d9ff5e]">
+              {content.cta.label}
+            </p>
             <h2 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
               <Highlight text={content.cta.title} />
             </h2>
@@ -199,13 +269,18 @@ export function OpportunityPage({ content }: { content: OpportunityContent }) {
               <Mail className="size-4" aria-hidden />
               {content.cta.buttonLabel}
             </a>
-            <a href={mailto} className="mt-4 block w-fit font-bold text-[#d9ff5e] underline decoration-white/30 decoration-2 underline-offset-4 hover:text-white">
+            <a
+              href={mailto}
+              className="mt-4 block w-fit font-bold text-[#d9ff5e] underline decoration-white/30 decoration-2 underline-offset-4 hover:text-white"
+            >
               {content.email}
             </a>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal immediate delay={0.1}>
             <aside className="rounded-2xl border border-white/15 bg-white/[.07] p-6">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#d9ff5e]">{content.companion.label}</p>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#d9ff5e]">
+                {content.companion.label}
+              </p>
               <h3 className="mt-3 text-2xl font-bold leading-tight text-white">
                 <Highlight text={content.companion.title} />
               </h3>

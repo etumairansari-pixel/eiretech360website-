@@ -106,6 +106,23 @@ export type Inquiry = {
   created_at: string;
 };
 
+/** A private business-reel submission shown only to signed-in contest admins. */
+export type ContestSubmission = {
+  id: string;
+  business_name: string;
+  contact_name: string;
+  email: string;
+  website: string | null;
+  category: string | null;
+  reel_url: string;
+  platform: "youtube" | "instagram" | "tiktok";
+  thumbnail_url: string | null;
+  status: "pending" | "approved" | "rejected";
+  vote_count: number;
+  created_at: string;
+  approved_at: string | null;
+};
+
 /** Thrown when the server says there is no valid session. */
 export class NotSignedIn extends Error {
   constructor() {
@@ -168,6 +185,35 @@ export async function loadInquiries(): Promise<Inquiry[]> {
   return Array.isArray(body?.inquiries) ? (body.inquiries as Inquiry[]) : [];
 }
 
+/** Fetches reel entries through the protected admin backend, never from the browser database key. */
+export async function loadContestSubmissions(): Promise<ContestSubmission[]> {
+  const response = await fetch(endpoint("contest-entries"));
+  if (response.status === 401) throw new NotSignedIn();
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(body?.error ?? `Could not load contest entries (${response.status}).`);
+  }
+  return Array.isArray(body?.entries) ? (body.entries as ContestSubmission[]) : [];
+}
+
+export async function setContestSubmissionStatus(
+  id: string,
+  status: ContestSubmission["status"],
+): Promise<void> {
+  const response = await fetch(endpoint("contest-entry-status"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, status }),
+  });
+  if (response.status === 401) throw new NotSignedIn();
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(body?.error ?? `Could not update contest entry (${response.status}).`);
+  }
+}
+
 export type SaveResult = { ok: true; draft: true } | { ok: false; errors: string[] };
 
 export async function saveContent(content: Content): Promise<SaveResult> {
@@ -201,13 +247,15 @@ export const UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
 
 /**
  * Uploads an image and returns the site path it is served from. Poster images
- * go into their own folder, while blog uploads retain their existing path.
+ * use their own folder, while blog uploads retain their existing path.
  *
  * The file is stored straight away (locally in public/uploads/blog/, live on
  * the web host), so it shows in the editor at once; Commit then adds it to the
  * repository with the article that uses it.
  */
-export async function uploadImage(file: File, target: "blog" | "poster" = "blog"): Promise<string> {
+export type UploadTarget = "blog" | "poster";
+
+export async function uploadImage(file: File, target: UploadTarget = "blog"): Promise<string> {
   if (!UPLOAD_TYPES.includes(file.type)) {
     throw new Error("Use a JPG, PNG, WebP or GIF image.");
   }

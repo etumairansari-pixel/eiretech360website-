@@ -445,6 +445,42 @@ export const pageSchema: Record<string, Section[]> = {
       fields: [{ path: ["footerBlurb"], label: "Footer paragraph", kind: "textarea", rows: 2 }],
     },
   ],
+
+  volunteer: [
+    {
+      id: "intern-showcase",
+      title: "Current interns",
+      help: "Add the real people currently learning with the EireTech360 Ireland chapter. Profiles stay off the public page until a person is added.",
+      fields: [
+        { path: ["interns", "title"], label: "Heading", kind: "rich", help: richHelp, rows: 2 },
+      ],
+      repeaters: [
+        {
+          path: ["interns", "profiles"],
+          label: "Intern profiles",
+          itemLabel: "intern",
+          titleKey: "name",
+          help: "Add the person's name and internship role. Drag the arrows to choose the public display order.",
+          fields: [
+            { path: ["name"], label: "Full name", kind: "text" },
+            {
+              path: ["role"],
+              label: "Internship role",
+              kind: "text",
+              placeholder: "Digital Marketing Intern",
+            },
+            {
+              path: ["linkedin"],
+              label: "LinkedIn URL (optional)",
+              kind: "url",
+              placeholder: "https://www.linkedin.com/in/...",
+            },
+          ],
+          blank: { name: "", role: "", linkedin: "" },
+        },
+      ],
+    },
+  ],
 };
 
 /** The site-wide settings form. */
@@ -533,6 +569,52 @@ export const globalSchema: Section[] = [
         label: "Poster links to",
         kind: "link",
         help: "Optional. Choose a page key such as contact, or use a full URL. Leave blank if it should not be clickable.",
+      },
+    ],
+  },
+  {
+    id: "contest-campaign",
+    title: "Contest campaign & public visibility",
+    help: "This controls the public Contest menu, contest landing page, Voting Zone and homepage announcement. Turn it off to hide every public contest entry point; admin moderation remains available.",
+    fields: [
+      {
+        path: ["contestCampaign", "enabled"],
+        label: "Make the contest public",
+        kind: "checkbox",
+      },
+      {
+        path: ["contestCampaign", "posterImage"],
+        label: "Contest poster — desktop and mobile",
+        kind: "upload",
+        help: "Upload one campaign artwork. It fills the responsive banner on both desktop and mobile; keep the important text/logo in the centre 60% so it stays visible after mobile cropping.",
+      },
+      {
+        path: ["contestCampaign", "posterAlt"],
+        label: "Poster description",
+        kind: "text",
+        help: "Short accessible description, e.g. ‘Brand Reel Challenge is now live’. ",
+      },
+      { path: ["contestCampaign", "label"], label: "Small label", kind: "text" },
+      { path: ["contestCampaign", "title"], label: "Campaign title", kind: "text" },
+      {
+        path: ["contestCampaign", "description"],
+        label: "Campaign description",
+        kind: "textarea",
+        rows: 2,
+      },
+      {
+        path: ["contestCampaign", "endsAt"],
+        label: "Countdown deadline",
+        kind: "text",
+        placeholder: "2026-12-31T23:59:59+05:00",
+        help: "Use your event deadline in ISO format, including time zone. Leave blank to show ‘deadline to be announced’ instead of a timer.",
+      },
+      { path: ["contestCampaign", "ctaLabel"], label: "Button label", kind: "text" },
+      {
+        path: ["contestCampaign", "link"],
+        label: "Announcement links to",
+        kind: "link",
+        help: "Use /contest for the contest landing page, or enter another page or full URL.",
       },
     ],
   },

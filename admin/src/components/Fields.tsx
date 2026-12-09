@@ -1,5 +1,5 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
-import { getAt, uploadImage, type Catalog, type Path } from "../api";
+import { getAt, uploadImage, type Catalog, type Path, type UploadTarget } from "../api";
 import type { Field, Repeater } from "../schema";
 
 /**
@@ -104,7 +104,7 @@ function LinkButton({
 }
 
 /**
- * Uploads homepage artwork separately from editorial images. The file is
+ * Uploads managed artwork separately from editorial images. The file is
  * stored as soon as it is chosen, then the normal Save + Commit flow records
  * the resulting URL in content/site.json and publishes it with the site.
  */
@@ -113,12 +113,14 @@ function PosterUpload({
   label,
   help,
   value,
+  target = "poster",
   onChange,
 }: {
   id: string;
   label: string;
   help?: string;
   value: unknown;
+  target?: UploadTarget;
   onChange: (value: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -133,7 +135,7 @@ function PosterUpload({
     setUploading(true);
     setError(null);
     try {
-      onChange(await uploadImage(file, "poster"));
+      onChange(await uploadImage(file, target));
     } catch (reason) {
       setError(String((reason as Error).message ?? reason));
     } finally {

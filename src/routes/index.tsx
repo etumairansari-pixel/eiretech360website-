@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronDown, Quote } from "lucide-react";
 import { Shell } from "@/components/site/Shell";
 import { Highlight } from "@/components/site/Highlight";
 import { HeroVideo } from "@/components/site/HeroVideo";
+import { ContestCampaignBanner } from "@/components/contest/CampaignCountdown";
 import { services } from "@/content/services";
 import { headFor, linkTo, pathFor, promotion } from "@/content";
 import homePage from "../../content/pages/home.json";
@@ -122,10 +123,32 @@ function ImpactByDesign() {
           </div>
 
           <div className="dm-impact-route" aria-label="Impact loop priorities">
-            <svg viewBox="0 0 650 430" role="img" aria-label="A connected path between planet, people and youth opportunity">
-              <path d="M48 302 C154 385, 198 82, 322 148 S457 394, 600 123" fill="none" stroke="#e7eee0" strokeWidth="5" strokeLinecap="round" />
-              <path d="M48 302 C154 385, 198 82, 322 148" fill="none" stroke="#71b94c" strokeWidth="9" strokeLinecap="round" />
-              <path d="M322 148 C405 196, 457 394, 600 123" fill="none" stroke="#2b9dcc" strokeWidth="9" strokeLinecap="round" />
+            <svg
+              viewBox="0 0 650 430"
+              role="img"
+              aria-label="A connected path between planet, people and youth opportunity"
+            >
+              <path
+                d="M48 302 C154 385, 198 82, 322 148 S457 394, 600 123"
+                fill="none"
+                stroke="#e7eee0"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M48 302 C154 385, 198 82, 322 148"
+                fill="none"
+                stroke="#71b94c"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+              <path
+                d="M322 148 C405 196, 457 394, 600 123"
+                fill="none"
+                stroke="#2b9dcc"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
               <circle cx="48" cy="302" r="17" fill="#71b94c" />
               <circle cx="322" cy="148" r="17" fill="#f0b541" />
               <circle cx="600" cy="123" r="17" fill="#2b9dcc" />
@@ -135,15 +158,27 @@ function ImpactByDesign() {
             <div className="dm-impact-route-title">The impact loop</div>
             <div className="dm-impact-point dm-impact-point-planet">
               <b>01 / PLANET</b>
-              <span>Make mindful<br />digital choices.</span>
+              <span>
+                Make mindful
+                <br />
+                digital choices.
+              </span>
             </div>
             <div className="dm-impact-point dm-impact-point-youth">
               <b>02 / YOUTH</b>
-              <span>Create room for<br />new potential.</span>
+              <span>
+                Create room for
+                <br />
+                new potential.
+              </span>
             </div>
             <div className="dm-impact-point dm-impact-point-people">
               <b>03 / PEOPLE</b>
-              <span>Make access feel<br />natural to everyone.</span>
+              <span>
+                Make access feel
+                <br />
+                natural to everyone.
+              </span>
             </div>
           </div>
         </div>
@@ -198,6 +233,7 @@ function Home() {
   return (
     <Shell>
       <div className="dm-site">
+        <ContestCampaignBanner />
         <CampaignBanner />
         <Hero />
         <ImpactByDesign />

@@ -168,7 +168,35 @@ function inlineStylesheet(): Plugin {
  * The inner pages, read from content/site.json so the admin panel owns their
  * slugs and metadata. Home is excluded; every inner page, including contact, uses the React layout.
  */
-const staticRouteMeta = staticRoutes(readContent());
+const contentForStaticRoutes = readContent();
+// Contest pages are application-driven rather than content-admin pages, but
+// still need their own static document so a QR visitor does not first receive
+// the home page shell while JavaScript starts.
+const contestRouteMeta = [
+  {
+    key: "contest",
+    slug: "contest",
+    path: "/contest",
+    title: "Brand Reel Challenge | EireTech360",
+    description: "Submit your business reel to the EireTech360 Brand Reel Challenge.",
+    robots: "noindex, nofollow",
+    url: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}/contest`,
+    ogImage: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}${contentForStaticRoutes.site.ogImage}`,
+    h1: "Show your brand. Own the moment.",
+  },
+  {
+    key: "contest-vote",
+    slug: "contest/vote",
+    path: "/contest/vote",
+    title: "Voting Zone | EireTech360 Brand Reel Challenge",
+    description: "Explore approved business reels and cast one verified vote.",
+    robots: "noindex, nofollow",
+    url: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}/contest/vote`,
+    ogImage: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}${contentForStaticRoutes.site.ogImage}`,
+    h1: "The Voting Zone.",
+  },
+];
+const staticRouteMeta = [...staticRoutes(contentForStaticRoutes), ...contestRouteMeta];
 
 /**
  * Substitutes content/site.json into the two hand-written documents.

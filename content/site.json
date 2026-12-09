@@ -36,6 +36,17 @@
     "alt": "",
     "link": "contact"
   },
+  "contestCampaign": {
+    "enabled": true,
+    "posterImage": "",
+    "posterAlt": "EireTech360 Brand Reel Challenge",
+    "label": "Now live · EireTech360 presents",
+    "title": "Brand Reel Challenge",
+    "description": "Post your business reel. Get approved. Bring your audience to vote.",
+    "endsAt": "",
+    "ctaLabel": "Enter the challenge",
+    "link": "/contest"
+  },
   "footer": {
     "blurb": "EireTech360: Digital Growth & Automation Partner. Blending strategy, creativity and AI to transform how your brand shows up, scales and runs.",
     "capabilities": [

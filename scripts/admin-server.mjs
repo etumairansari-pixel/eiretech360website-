@@ -53,6 +53,48 @@ if (!passwordHash) {
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const writeJson = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
 
+/** Reads an admin-only setting without loading any VITE client environment. */
+function envValue(name) {
+  if (process.env[name]) return process.env[name].trim();
+  const envFile = path.join(rootDir, ".env.local");
+  if (!fs.existsSync(envFile)) return "";
+  for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
+    const match = new RegExp(`^\\s*${name}\\s*=\\s*(.+?)\\s*$`).exec(line);
+    if (match) return match[1].replace(/^["']|["']$/g, "");
+  }
+  return "";
+}
+
+async function supabaseAdminRequest(method, restPath, body) {
+  const url = envValue("VITE_SUPABASE_URL");
+  const key = envValue("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) {
+    const error = new Error(
+      "Contest entries are not configured. Add VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.local, then restart npm run admin.",
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${restPath}`, {
+    method,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(payload?.message ?? "Supabase could not complete that request.");
+    error.statusCode = 502;
+    throw error;
+  }
+  return payload;
+}
+
 function readDraft() {
   try {
     return readJson(draftFile);
@@ -129,6 +171,13 @@ function validate(next) {
     errors.push("Homepage poster: upload a desktop poster before turning it on");
   }
 
+  const contestCampaign = next.site.contestCampaign;
+  if (contestCampaign !== undefined && (contestCampaign === null || typeof contestCampaign !== "object")) {
+    errors.push("Contest campaign settings are invalid");
+  } else if (contestCampaign && typeof contestCampaign.enabled !== "boolean") {
+    errors.push("Contest campaign: public visibility must be on or off");
+  }
+
   const seenSlug = new Map();
   const seenKey = new Set();
 
@@ -176,6 +225,28 @@ function validate(next) {
       }
     } else {
       require(page.hero?.title, `${route.key}: page heading`);
+    }
+  }
+
+  const interns = next.pages?.volunteer?.interns;
+  if (interns !== undefined) {
+    if (!interns || typeof interns !== "object") {
+      errors.push("volunteer: intern showcase is invalid");
+    } else {
+      require(interns.title, "volunteer: intern section heading");
+      if (!Array.isArray(interns.profiles)) {
+        errors.push("volunteer: intern profiles must be a list");
+      } else {
+        interns.profiles.forEach((profile, index) => {
+          const name = `Intern profile ${index + 1}`;
+          require(profile?.name, `${name}: full name`);
+          require(profile?.role, `${name}: internship role`);
+          const linkedin = String(profile?.linkedin ?? "").trim();
+          if (linkedin && !/^https?:\/\//i.test(linkedin)) {
+            errors.push(`${name}: LinkedIn URL must start with http:// or https://`);
+          }
+        });
+      }
     }
   }
 
@@ -319,6 +390,9 @@ const UPLOAD_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gi
  */
 async function storeUpload({ name, type, data, target }) {
   if (!UPLOAD_TYPES.has(type)) throw new Error("Use a JPG, PNG, WebP or GIF image.");
+  if (!["blog", "poster"].includes(target)) {
+    throw new Error("Choose a valid image upload destination.");
+  }
   if (typeof data !== "string" || !data) throw new Error("The upload was empty.");
 
   const input = Buffer.from(data, "base64");
@@ -616,6 +690,48 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === "/api/inquiries" && req.method === "GET") {
+      const inquiries = await supabaseAdminRequest(
+        "GET",
+        "contact_submissions?select=id,full_name,email,phone,company,service,message,status,created_at&order=created_at.desc&limit=100",
+      );
+      json(res, 200, { inquiries: Array.isArray(inquiries) ? inquiries : [] });
+      return;
+    }
+
+    if (url.pathname === "/api/contest-entries" && req.method === "GET") {
+      const entries = await supabaseAdminRequest(
+        "GET",
+        "contest_entries?select=id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at&order=created_at.desc&limit=200",
+      );
+      json(res, 200, { entries: Array.isArray(entries) ? entries : [] });
+      return;
+    }
+
+    if (url.pathname === "/api/contest-entry-status" && req.method === "POST") {
+      const { id, status } = await readBody(req);
+      if (
+        typeof id !== "string" ||
+        !/^[0-9a-f-]{36}$/i.test(id) ||
+        !["pending", "approved", "rejected"].includes(status)
+      ) {
+        json(res, 422, { ok: false, error: "Choose a valid entry and status." });
+        return;
+      }
+      const update = {
+        status,
+        approved_at: status === "approved" ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      await supabaseAdminRequest(
+        "PATCH",
+        `contest_entries?id=eq.${encodeURIComponent(id)}`,
+        update,
+      );
+      json(res, 200, { ok: true });
+      return;
+    }
+
     if (url.pathname.startsWith("/api/")) {
       json(res, 404, { error: "unknown endpoint" });
       return;
@@ -626,7 +742,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
   } catch (error) {
-    json(res, 400, { ok: false, errors: [String(error.message ?? error)] });
+    json(res, error.statusCode ?? 400, {
+      ok: false,
+      error: String(error.message ?? error),
+      errors: [String(error.message ?? error)],
+    });
     return;
   }
 

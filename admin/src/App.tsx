@@ -6,7 +6,9 @@ import {
   getAt,
   loadContent,
   loadInquiries,
+  loadContestSubmissions,
   commitContent,
+  setContestSubmissionStatus,
   setAt,
   signOut,
   type BuildResult,
@@ -15,6 +17,7 @@ import {
   type Route,
   type Seo,
   type Inquiry,
+  type ContestSubmission,
 } from "./api";
 import { Login } from "./Login";
 import { collectionSchema, globalSchema, pageSchema, type Section } from "./schema";
@@ -28,7 +31,8 @@ type View =
   | { kind: "collection"; key: string }
   | { kind: "global" }
   | { kind: "blog"; index: number | null }
-  | { kind: "inquiries" };
+  | { kind: "inquiries" }
+  | { kind: "contest" };
 
 type EditTarget = {
   label: string;
@@ -169,6 +173,24 @@ function withBlog(loaded: Loaded): Loaded {
   return { ...loaded, blog: (loaded.blog ?? []).map(normalizePost) };
 }
 
+/**
+ * Keep an editor's local draft, while preserving pages and routes added to the
+ * canonical content after that draft was first saved.
+ */
+function mergeLocalDraft(loaded: Loaded, draft: Partial<Loaded>): Loaded {
+  const savedRoutes = new Map((draft.site?.routes ?? []).map((route) => [route.key, route]));
+  const routes = loaded.site.routes.map((route) => ({ ...route, ...savedRoutes.get(route.key) }));
+
+  return {
+    ...loaded,
+    ...draft,
+    site: { ...loaded.site, ...draft.site, routes },
+    pages: { ...loaded.pages, ...draft.pages },
+    catalog: loaded.catalog,
+    siteUrl: loaded.siteUrl,
+  };
+}
+
 export default function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [data, setData] = useState<Loaded | null>(null);
@@ -187,6 +209,9 @@ export default function App() {
   const [inquiries, setInquiries] = useState<Inquiry[] | null>(null);
   const [inquiriesError, setInquiriesError] = useState<string | null>(null);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
+  const [contestEntries, setContestEntries] = useState<ContestSubmission[] | null>(null);
+  const [contestError, setContestError] = useState<string | null>(null);
+  const [contestLoading, setContestLoading] = useState(false);
 
   const previewRef = useRef<HTMLIFrameElement>(null);
 
@@ -202,9 +227,7 @@ export default function App() {
           const cached = localStorage.getItem("eiretech-admin-content-draft");
           if (cached) {
             const draft = JSON.parse(cached) as Partial<Loaded>;
-            setData(
-              withBlog({ ...loaded, ...draft, catalog: loaded.catalog, siteUrl: loaded.siteUrl }),
-            );
+            setData(withBlog(mergeLocalDraft(loaded, draft)));
             setHasDraft(true);
             setStatus("Local draft loaded");
             return;
@@ -239,11 +262,33 @@ export default function App() {
     }
   }, []);
 
+  const refreshContestEntries = useCallback(async () => {
+    setContestLoading(true);
+    setContestError(null);
+    try {
+      setContestEntries(await loadContestSubmissions());
+    } catch (error) {
+      if (error instanceof NotSignedIn) {
+        setSignedIn(false);
+        return;
+      }
+      setContestError(String((error as Error).message ?? error));
+    } finally {
+      setContestLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (signedIn && view.kind === "inquiries" && inquiries === null && !inquiriesLoading) {
+    if (signedIn && view.kind === "inquiries" && inquiries === null && !inquiriesLoading && !inquiriesError) {
       void refreshInquiries();
     }
-  }, [inquiries, inquiriesLoading, refreshInquiries, signedIn, view.kind]);
+  }, [inquiries, inquiriesError, inquiriesLoading, refreshInquiries, signedIn, view.kind]);
+
+  useEffect(() => {
+    if (signedIn && view.kind === "contest" && contestEntries === null && !contestLoading && !contestError) {
+      void refreshContestEntries();
+    }
+  }, [contestEntries, contestError, contestLoading, refreshContestEntries, signedIn, view.kind]);
 
   const leave = useCallback(async () => {
     await signOut();
@@ -251,6 +296,7 @@ export default function App() {
     setDirty(false);
     setHasDraft(false);
     setInquiries(null);
+    setContestEntries(null);
     setSignedIn(false);
   }, []);
 
@@ -445,7 +491,9 @@ export default function App() {
         hasDraft={hasDraft}
         onSignOut={leave}
         previewOpen={previewOpen}
-        previewAvailable={view.kind !== "blog" && view.kind !== "inquiries"}
+        previewAvailable={
+          view.kind !== "blog" && view.kind !== "inquiries" && view.kind !== "contest"
+        }
         onTogglePreview={() => setPreviewOpen((v) => !v)}
       />
 
@@ -482,7 +530,7 @@ export default function App() {
 
         <main className="min-w-0 flex-1 overflow-y-auto">
           <div
-            className={`mx-auto space-y-5 p-6 ${view.kind === "blog" || view.kind === "inquiries" ? "max-w-none" : "max-w-3xl"}`}
+            className={`mx-auto space-y-5 p-6 ${view.kind === "blog" || view.kind === "inquiries" || view.kind === "contest" ? "max-w-none" : "max-w-3xl"}`}
           >
             {view.kind === "page" ? (
               <PageForm data={data} pageKey={view.key} ctx={ctx} onChange={update} />
@@ -502,13 +550,31 @@ export default function App() {
                 error={inquiriesError}
                 onRefresh={() => void refreshInquiries()}
               />
+            ) : view.kind === "contest" ? (
+              <ContestEntryList
+                entries={contestEntries}
+                loading={contestLoading}
+                error={contestError}
+                onRefresh={() => void refreshContestEntries()}
+                onSetStatus={async (id, status) => {
+                  try {
+                    await setContestSubmissionStatus(id, status);
+                    await refreshContestEntries();
+                  } catch (error) {
+                    setContestError(String((error as Error).message ?? error));
+                  }
+                }}
+              />
             ) : (
               <GlobalForm data={data} ctx={ctx} />
             )}
           </div>
         </main>
 
-        {previewOpen && view.kind !== "blog" && view.kind !== "inquiries" ? (
+        {previewOpen &&
+        view.kind !== "blog" &&
+        view.kind !== "inquiries" &&
+        view.kind !== "contest" ? (
           <Preview
             ref={previewRef}
             siteUrl={data.siteUrl}
@@ -962,6 +1028,9 @@ function Sidebar({
           "Latest website form submissions",
           () => onSelect({ kind: "inquiries" }),
         )}
+        {item(view.kind === "contest", "Contest entries", "Approve business reels for voting", () =>
+          onSelect({ kind: "contest" }),
+        )}
         {item(view.kind === "global", "Settings", "Contact, social, footer", () =>
           onSelect({ kind: "global" }),
         )}
@@ -1047,6 +1116,165 @@ function InquiryList({
                     <td className="px-4 py-3">{inquiry.service}</td>
                     <td className="max-w-xl whitespace-pre-wrap px-4 py-3 leading-relaxed text-ink-soft">
                       {inquiry.message}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function ContestEntryList({
+  entries,
+  loading,
+  error,
+  onRefresh,
+  onSetStatus,
+}: {
+  entries: ContestSubmission[] | null;
+  loading: boolean;
+  error: string | null;
+  onRefresh: () => void;
+  onSetStatus: (id: string, status: ContestSubmission["status"]) => Promise<void>;
+}) {
+  const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const [updating, setUpdating] = useState<string | null>(null);
+
+  const update = async (id: string, status: ContestSubmission["status"]) => {
+    setUpdating(id);
+    try {
+      await onSetStatus(id, status);
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-extrabold tracking-tight">Contest entries</h1>
+          <p className="hint mt-1">Approve only public business reels for the Voting Zone.</p>
+        </div>
+        <button type="button" className="btn" onClick={onRefresh} disabled={loading}>
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+
+      {error ? (
+        <section className="card border-red-200 p-5">
+          <h2 className="font-bold text-bad">Could not load contest entries</h2>
+          <p className="mt-2 text-sm text-bad">{error}</p>
+        </section>
+      ) : null}
+
+      {loading && entries === null ? (
+        <p className="text-sm text-ink-soft">Loading contest entries…</p>
+      ) : null}
+      {entries?.length === 0 ? (
+        <section className="card p-5 text-sm text-ink-soft">No reel submissions yet.</section>
+      ) : null}
+
+      {entries && entries.length > 0 ? (
+        <div className="overflow-hidden rounded-[14px] border border-line bg-white">
+          <div className="overflow-x-auto">
+            <table className="min-w-[1120px] w-full text-left text-sm">
+              <thead className="bg-surface text-xs text-ink-soft">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Received</th>
+                  <th className="px-4 py-3 font-semibold">Business & contact</th>
+                  <th className="px-4 py-3 font-semibold">Reel</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold">Votes</th>
+                  <th className="px-4 py-3 font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {entries.map((entry) => (
+                  <tr key={entry.id} className="align-top hover:bg-surface/60">
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-ink-soft">
+                      {Number.isNaN(Date.parse(entry.created_at))
+                        ? entry.created_at
+                        : dateTime.format(new Date(entry.created_at))}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{entry.business_name}</p>
+                      <p className="mt-1 text-xs text-ink-soft">{entry.contact_name}</p>
+                      <a
+                        className="text-xs text-brand hover:underline"
+                        href={`mailto:${entry.email}`}
+                      >
+                        {entry.email}
+                      </a>
+                      {entry.website ? (
+                        <a
+                          className="mt-1 block max-w-52 truncate text-xs text-brand hover:underline"
+                          href={entry.website}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {entry.website}
+                        </a>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                        {entry.platform}
+                        {entry.category ? ` · ${entry.category}` : ""}
+                      </p>
+                      <a
+                        className="mt-1 block max-w-72 truncate text-brand hover:underline"
+                        href={entry.reel_url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open public reel ↗
+                      </a>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          entry.status === "approved"
+                            ? "bg-green-100 text-green-800"
+                            : entry.status === "rejected"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-amber-100 text-amber-900"
+                        }`}
+                      >
+                        {entry.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-semibold">{entry.vote_count}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          disabled={updating === entry.id || entry.status === "approved"}
+                          className="btn text-xs disabled:opacity-50"
+                          onClick={() => void update(entry.id, "approved")}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          disabled={updating === entry.id || entry.status === "rejected"}
+                          className="btn text-xs disabled:opacity-50"
+                          onClick={() => void update(entry.id, "rejected")}
+                        >
+                          Reject
+                        </button>
+                        {entry.status !== "pending" ? (
+                          <button
+                            disabled={updating === entry.id}
+                            className="btn text-xs disabled:opacity-50"
+                            onClick={() => void update(entry.id, "pending")}
+                          >
+                            Pending
+                          </button>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

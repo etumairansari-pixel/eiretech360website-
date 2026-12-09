@@ -50,6 +50,21 @@ export type SiteSettings = {
     /** A page key, site path, or external URL. */
     link: string;
   };
+  /** A time-bound contest announcement, editable from the admin Settings screen. */
+  contestCampaign?: {
+    enabled: boolean;
+    /** One responsive campaign artwork, used on desktop and mobile. */
+    posterImage?: string;
+    posterAlt?: string;
+    label: string;
+    title: string;
+    description: string;
+    /** ISO 8601 deadline with an offset, e.g. 2026-12-31T23:59:59+05:00. */
+    endsAt: string;
+    ctaLabel: string;
+    /** Usually /contest, but may be an internal page key or full URL. */
+    link: string;
+  };
   footer: {
     blurb: string;
     capabilities: string[];

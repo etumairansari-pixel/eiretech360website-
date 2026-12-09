@@ -33,6 +33,19 @@ export const promotion = data.promotion ?? {
   link: "",
 };
 
+/** The current contest announcement. Disabled campaigns occupy no page space. */
+export const contestCampaign = data.contestCampaign ?? {
+  enabled: false,
+  posterImage: "",
+  posterAlt: "",
+  label: "",
+  title: "",
+  description: "",
+  endsAt: "",
+  ctaLabel: "",
+  link: "/contest",
+};
+
 export type Office = { label: string; place: string; zone: string };
 
 /** The company's offices, headquarters first. */

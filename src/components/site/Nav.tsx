@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, ChevronRight, Menu, Phone, Sun, Moon, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { contact, nav as navContent, pathFor, route as routeFor } from "@/content";
+import { contestCampaign, contact, nav as navContent, pathFor, route as routeFor } from "@/content";
 import { serviceNavigation } from "@/content/service-navigation";
 import { useTheme } from "@/lib/theme";
 import { headerVisibleAfterScroll } from "@/lib/header-scroll";
-const links = ["home", "services", "about", "platforms", "blog", "contact"].map((key) => ({
-  to: pathFor(key),
-  label: routeFor(key).navLabel,
-  key,
-}));
+const links = [
+  ...["home", "services", "about", "platforms", "blog"].map((key) => ({
+    to: pathFor(key),
+    label: routeFor(key).navLabel,
+    key,
+  })),
+  ...(contestCampaign.enabled ? [{ to: "/contest", label: "Contest", key: "contest" }] : []),
+  { to: pathFor("contact"), label: routeFor("contact").navLabel, key: "contact" },
+];
 function ServiceMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {
   const [expanded, setExpanded] = useState("");
   return (

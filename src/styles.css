@@ -526,6 +526,11 @@ a.marketing-card:hover {
 *::after {
   border-radius: 0 !important;
 }
+
+/* Purposeful avatar treatment for the compact internship directory. */
+.intern-person-icon {
+  border-radius: 9999px !important;
+}
 /* Consistent heading case across all pages and highlighted heading text. */
 :is(h1, h2, h3, h4, h5, h6),
 :is(h1, h2, h3, h4, h5, h6) :is(span, a, strong, em, b) {

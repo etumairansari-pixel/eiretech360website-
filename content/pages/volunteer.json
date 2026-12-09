@@ -1,20 +1,16 @@
 {
   "$comment": "Compact Volunteer page copy.",
   "seo": {
-    "title": "Volunteer With Us | EireTech360 Ireland",
-    "description": "Join EireTech360 Ireland as a volunteer and help make digital knowledge, creativity and opportunity more welcoming in the community.",
+    "title": "Ireland Internship Programme | EireTech360",
+    "description": "Discover practical, portfolio-building internship experience with the EireTech360 Ireland chapter.",
     "robots": "index, follow"
   },
   "hero": {
-    "eyebrow": "Volunteer with EireTech360",
-    "title": "Share your skills. [g]Create momentum.[/g]",
-    "subtitle": "We warmly welcome people who want to share their skills, curiosity and energy with the EireTech360 Ireland chapter.",
-    "tags": [
-      "Community-minded",
-      "Skills sharing",
-      "Ireland chapter"
-    ],
-    "actionLabel": "Email to volunteer"
+    "eyebrow": "EireTech360 Ireland internships",
+    "title": "Build your skills. [g]Create momentum.[/g]",
+    "subtitle": "Our Ireland interns gain practical experience, contribute to real digital work and grow their confidence with the EireTech360 chapter.",
+    "tags": ["Practical experience", "Portfolio growth", "Ireland chapter"],
+    "actionLabel": "Ask about internships"
   },
   "image": {
     "src": "/images/volunteer-people-mosaic.png",
@@ -27,48 +23,52 @@
     "body": "Useful digital knowledge, creativity and opportunity should feel welcoming—not out of reach."
   },
   "introduction": {
-    "label": "A genuine welcome",
-    "title": "Bring what you know. Help someone move forward.",
-    "body": "Whether your experience is in technology, design, marketing, storytelling or community support, your contribution can make a shared initiative more useful and human.",
+    "label": "A practical welcome",
+    "title": "Learn by doing. Bring value from day one.",
+    "body": "Whether your interests are in technology, design, marketing, storytelling or community support, this is a place to develop practical skills and contribute with purpose.",
     "highlights": [
       {
         "icon": "handshake",
-        "title": "A welcoming community",
-        "text": "A respectful space for practical skills, different perspectives and useful ideas."
+        "title": "A supportive team",
+        "text": "A respectful space for practical learning, different perspectives and useful ideas."
       },
       {
         "icon": "megaphone",
-        "title": "Share your craft",
-        "text": "Contribute in a way that works with your interests, experience and availability."
+        "title": "Build your portfolio",
+        "text": "Contribute to work that reflects your interests, experience and growing capability."
       },
       {
         "icon": "lightbulb",
-        "title": "Make access easier",
+        "title": "Make a useful impact",
         "text": "Help make digital knowledge and opportunity feel more approachable for others."
       }
     ]
   },
   "opportunities": {
-    "label": "Ways to contribute",
-    "title": "Small contributions can create real momentum.",
-    "body": "Start with the skills you already have and we can discuss a useful, realistic way to get involved.",
+    "label": "Ways to learn",
+    "title": "A focused programme with meaningful experience.",
+    "body": "Start with the skills you already have and we can identify a realistic way to develop them through useful work.",
     "items": [
       {
         "icon": "handshake",
-        "title": "Community support",
-        "text": "Help create a friendly, inclusive experience for people taking early steps into digital topics."
+        "title": "Digital projects",
+        "text": "Support practical projects that help businesses and communities communicate, grow and work smarter."
       },
       {
         "icon": "megaphone",
-        "title": "Storytelling & creative work",
-        "text": "Use writing, design, photography or content skills to make useful ideas clearer and more welcoming."
+        "title": "Marketing & creative work",
+        "text": "Use writing, design, photography or content skills to make useful ideas clearer and more effective."
       },
       {
         "icon": "lightbulb",
-        "title": "Digital skills sharing",
-        "text": "Share a practical tool, tip or way of thinking that can help someone feel more confident online."
+        "title": "Mentorship & skills sharing",
+        "text": "Learn through useful feedback, practical tools and a shared approach to solving real problems."
       }
     ]
+  },
+  "interns": {
+    "title": "Our [g]Interns.[/g]",
+    "profiles": []
   },
   "companion": {
     "label": "Careers & internships",
@@ -78,10 +78,10 @@
     "linkTo": "careers"
   },
   "cta": {
-    "label": "We would love to meet you",
-    "title": "Your welcome starts with a simple introduction.",
-    "body": "Tell us how you would like to contribute and we will be pleased to begin the conversation.",
-    "buttonLabel": "Email to volunteer"
+    "label": "Start the conversation",
+    "title": "Your internship journey can start with a simple introduction.",
+    "body": "Tell us about your interests and the skills you would like to develop, and we will be pleased to begin the conversation.",
+    "buttonLabel": "Email about internships"
   },
-  "emailSubject": "Volunteer interest"
+  "emailSubject": "Ireland internship programme"
 }

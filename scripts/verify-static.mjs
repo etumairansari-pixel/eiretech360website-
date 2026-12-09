@@ -396,6 +396,11 @@ const slugs = [
   ...content.pages.filter((page) => page.key !== homeKey).map((page) => page.slug),
   ...servicePages.map((page) => page.slug),
   ...blogPages.map((page) => page.slug),
+  // These app-managed pages are deliberately noindex, so they are not content
+  // routes or sitemap entries. They still receive dedicated static HTML for
+  // QR-code visitors and must be handled directly by Apache.
+  "contest",
+  "contest/vote",
 ];
 
 const rewrites = fs.readFileSync(path.join(outDir, ".htaccess"), "utf8");

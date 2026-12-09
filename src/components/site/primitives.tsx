@@ -105,17 +105,21 @@ export function Reveal({
   delay = 0,
   y = 26,
   className = "",
+  immediate = false,
 }: {
   children: ReactNode;
   delay?: number;
   y?: number;
   className?: string;
+  /** Render content straight away for above-the-fold, non-animated sections. */
+  immediate?: boolean;
 }) {
   return (
     <motion.div
       data-reveal=""
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={immediate ? false : { opacity: 0, y }}
+      animate={immediate ? { opacity: 1, y: 0 } : undefined}
+      whileInView={immediate ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
