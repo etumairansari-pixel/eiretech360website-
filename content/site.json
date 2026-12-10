@@ -37,7 +37,7 @@
     "link": "contact"
   },
   "contestCampaign": {
-    "enabled": true,
+    "enabled": false,
     "posterImage": "",
     "posterAlt": "EireTech360 Brand Reel Challenge",
     "label": "Now live · EireTech360 presents",
