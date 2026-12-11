@@ -67,20 +67,36 @@ function ContestPage() {
   return (
     <Shell>
       <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
-        <section className="overflow-hidden bg-[#071a40] px-6 pb-16 pt-36 text-white md:pb-24 md:pt-44">
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.05fr_.95fr] lg:items-end">
-            <div>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d6ff2c]/35 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] text-[#d6ff2c]">
+        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-20 pt-36 text-white md:pb-28 md:pt-44">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_20%,rgba(38,99,210,.36),transparent_29%),radial-gradient(circle_at_4%_88%,rgba(214,255,44,.09),transparent_24%)]" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          <div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.12fr_.88fr] lg:items-center">
+            <div className="max-w-3xl">
+              <p className="mb-6 inline-flex items-center gap-2 border border-[#d6ff2c]/40 bg-[#0b204a]/80 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] text-[#d6ff2c] shadow-[0_10px_30px_rgba(0,0,0,.15)]">
                 <Sparkles size={14} /> {contestCampaign.label || "EireTech360 presents"}
               </p>
-              <h1 className="max-w-3xl text-5xl font-extrabold leading-[.96] tracking-tight md:text-7xl">
+              <h1 className="text-5xl font-extrabold leading-[.92] tracking-[-.055em] md:text-7xl lg:text-8xl">
                 Show your brand. <span className="text-[#d6ff2c]">Own the moment.</span>
               </h1>
-              <p className="mt-7 max-w-2xl text-lg leading-relaxed text-blue-100/80">
+              <p className="mt-8 max-w-xl text-lg leading-relaxed text-blue-100/80 md:text-xl">
                 {contestCampaign.description ||
                   "Post your best business reel on YouTube, Instagram or TikTok. Submit the link, get approved, and bring your community to vote."}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold text-blue-100">
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#contest-form"
+                  className="inline-flex items-center gap-3 bg-[#d6ff2c] px-5 py-3.5 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
+                >
+                  Submit your reel <ArrowRight size={18} />
+                </a>
+                <Link
+                  to="/contest/vote"
+                  className="inline-flex items-center gap-3 border border-white/25 bg-white/5 px-5 py-3.5 font-bold text-white transition hover:border-[#d6ff2c] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
+                >
+                  View the voting zone <ArrowRight size={18} />
+                </Link>
+              </div>
+              <div className="mt-10 flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
                 {[
                   ["1", "Post your reel"],
                   ["2", "Submit the link"],
@@ -88,9 +104,9 @@ function ContestPage() {
                 ].map(([number, label]) => (
                   <span
                     key={number}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2"
+                    className="inline-flex items-center gap-2 border border-white/15 bg-white/[.045] px-3 py-2"
                   >
-                    <b className="grid size-5 place-items-center rounded-full bg-[#d6ff2c] text-xs text-[#071a40]">
+                    <b className="grid size-5 place-items-center bg-[#d6ff2c] text-xs text-[#071a40]">
                       {number}
                     </b>
                     {label}
@@ -98,27 +114,41 @@ function ContestPage() {
                 ))}
               </div>
             </div>
-            <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#164eb5] via-[#092b72] to-[#071a40] p-7 shadow-[0_30px_90px_rgba(0,0,0,.36)]">
-              <div className="absolute -right-20 -top-20 size-64 rounded-full bg-[#d6ff2c]/20 blur-3xl" />
-              <div className="relative">
-                <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d6ff2c]">
-                  {contestCampaign.title || "Brand Reel Challenge"}
-                </p>
-                <Film className="mt-10 size-12 text-white" strokeWidth={1.4} />
-                <p className="mt-5 text-3xl font-bold leading-tight">
-                  One reel could put your brand in front of the room.
-                </p>
-                <div className="mt-7 border-t border-white/10 pt-5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-100/65">
-                    Campaign countdown
+            <div className="relative mx-auto w-full max-w-md border border-white/15 bg-gradient-to-br from-[#2259c9] via-[#10347d] to-[#081c44] p-2 shadow-[0_32px_90px_rgba(0,0,0,.4)]">
+              <div className="absolute -right-16 -top-16 size-56 rounded-full bg-[#d6ff2c]/20 blur-3xl" />
+              <div className="relative overflow-hidden border border-white/10 bg-[#09245a]/55 p-7 backdrop-blur-sm">
+                <div className="flex items-start justify-between gap-4">
+                  <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d6ff2c]">
+                    {contestCampaign.title || "Brand Reel Challenge"}
                   </p>
-                  <ContestCountdown />
+                  <span className="border border-[#d6ff2c]/40 bg-[#d6ff2c]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#d6ff2c]">
+                    Live
+                  </span>
+                </div>
+                <div className="mt-10 grid size-15 place-items-center border border-white/20 bg-white/10">
+                  <Film className="size-8 text-white" strokeWidth={1.5} />
+                </div>
+                <p className="mt-6 text-3xl font-bold leading-[1.08] tracking-tight">
+                  Give your reel a stage beyond the scroll.
+                </p>
+                <p className="mt-4 max-w-sm text-sm leading-relaxed text-blue-100/75">
+                  Approved entries appear in the public Voting Zone. Your audience can watch, then cast one verified vote.
+                </p>
+                <div className="mt-7 border-t border-white/15 pt-5">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-100/65">
+                    {contestCampaign.endsAt.trim() ? "Campaign closes in" : "Entries status"}
+                  </p>
+                  {contestCampaign.endsAt.trim() ? (
+                    <ContestCountdown />
+                  ) : (
+                    <p className="text-sm font-semibold text-white">Open for business reel submissions</p>
+                  )}
                 </div>
                 <Link
                   to="/contest/vote"
-                  className="mt-8 inline-flex w-full items-center justify-between rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white"
+                  className="mt-8 inline-flex w-full items-center justify-between bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
                 >
-                  Explore Voting Zone <ArrowRight size={18} />
+                  Meet the entries <ArrowRight size={18} />
                 </Link>
               </div>
             </div>
