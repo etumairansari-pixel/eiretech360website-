@@ -124,7 +124,14 @@ export async function requestContestEmailOtp(email: string, captchaToken?: strin
 
   const { error } = await supabase.auth.signInWithOtp({
     email: email.trim().toLowerCase(),
-    options: { shouldCreateUser: true, captchaToken },
+    options: {
+      shouldCreateUser: true,
+      captchaToken,
+      // A safe production destination if an administrator ever enables a
+      // link-based Auth template. The voting experience itself uses the OTP.
+      emailRedirectTo:
+        typeof window === "undefined" ? undefined : `${window.location.origin}/contest/vote`,
+    },
   });
   if (error) throw new Error(error.message);
 }

@@ -286,7 +286,7 @@ const VOTING_FORM_SCRIPT = `<script>
       const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
       const button = form.querySelector("button"); button.disabled = true; button.textContent = "Sending…";
       try {
-        const response = await fetch(base + "/auth/v1/otp", { method: "POST", headers, body: JSON.stringify({ email, create_user: true }) });
+        const response = await fetch(base + "/auth/v1/otp", { method: "POST", headers, body: JSON.stringify({ email, create_user: true, email_redirect_to: window.location.origin + "/contest/vote" }) });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.msg || result.message || "Could not send a code.");
         form.outerHTML = '<form data-code-form class="mt-6 grid gap-4"><input required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="token" placeholder="6-digit code" autocomplete="one-time-code" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xl font-bold tracking-[.35em] outline-none focus:border-[#156ac4] focus:ring-4 focus:ring-[#156ac4]/10"><button class="rounded-xl bg-[#64a70b] px-4 py-3 font-bold text-white hover:bg-[#528d09]">Verify and cast my vote</button><button type="button" data-use-other-email class="text-sm font-bold text-[#156ac4]">Use another email</button></form>';
