@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Film, ShieldCheck, Sparkles, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
@@ -29,8 +29,10 @@ function ContestPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const onTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   if (!contestCampaign.enabled) return <Navigate to="/" replace />;
+  if (pathname === "/contest/vote") return <Outlet />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

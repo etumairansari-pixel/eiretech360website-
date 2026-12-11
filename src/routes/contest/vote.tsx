@@ -27,8 +27,6 @@ export const Route = createFileRoute("/contest/vote")({
 });
 
 function VotePage() {
-  if (!contestCampaign.enabled) return <Navigate to="/" replace />;
-
   const [entries, setEntries] = useState<ContestEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +47,8 @@ function VotePage() {
   useEffect(() => {
     void refresh();
   }, []);
+
+  if (!contestCampaign.enabled) return <Navigate to="/" replace />;
 
   return (
     <Shell>
