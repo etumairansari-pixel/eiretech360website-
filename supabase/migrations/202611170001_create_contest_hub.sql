@@ -73,7 +73,7 @@ set search_path = public
 as $$
 declare
   inserted_vote uuid;
-  resulting_count integer;
+  resulting_vote_count integer;
 begin
   if auth.uid() is null then
     raise exception 'Verify your email before voting.';
@@ -96,11 +96,11 @@ begin
   end if;
 
   update public.contest_entries
-  set vote_count = vote_count + 1, updated_at = now()
-  where id = p_entry_id
-  returning public.contest_entries.vote_count into resulting_count;
+  set vote_count = public.contest_entries.vote_count + 1, updated_at = now()
+  where public.contest_entries.id = p_entry_id
+  returning public.contest_entries.vote_count into resulting_vote_count;
 
-  return query select p_entry_id, resulting_count;
+  return query select p_entry_id, resulting_vote_count;
 end;
 $$;
 
