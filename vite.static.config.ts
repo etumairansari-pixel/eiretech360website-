@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import {
   applyContent,
   blogDraftsPlugin,
@@ -13,6 +13,7 @@ import {
 } from "./scripts/content-html.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const staticEnv = loadEnv("production", rootDir, "VITE_");
 
 // Replace only inner pages' fallback; keep the selected commit's homepage intact.
 const STATIC_SHELL =
@@ -113,6 +114,92 @@ function makeContactStandalone(html: string) {
     .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
     .replace(/\s*<div id="root"><\/div>/, "")
     .replace("</body>", `${CONTACT_FORM_SCRIPT}</body>`);
+}
+
+// The contest form is deliberately shipped the same way as Contact: its
+// rendered HTML is usable immediately and a tiny native handler posts the
+// form. This avoids waiting for the full React application to take over a QR
+// visitor's page before they can enter a reel.
+const CONTEST_FORM_SCRIPT = `<script>
+(() => {
+  const form = document.getElementById("contest-form");
+  if (!form) return;
+
+  const status = form.querySelector('[role="status"]');
+  const button = form.querySelector('button[type="submit"]');
+  const endpoint = ${JSON.stringify(
+    `${(staticEnv.VITE_SUPABASE_URL ?? "").replace(/\/$/, "")}/functions/v1/submit-contest-entry`,
+  )};
+  const key = ${JSON.stringify(staticEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? "")};
+
+  const platformFor = (value) => {
+    try {
+      const url = new URL(String(value || "").trim());
+      if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+      return host === "youtu.be" || host.endsWith("youtube.com") || host.endsWith("instagram.com") || host.endsWith("tiktok.com");
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const show = (kind, message) => {
+    if (!status) return;
+    status.className = "dm-contact-status " + kind;
+    status.textContent = message;
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity() || button?.disabled) return;
+
+    const fields = new FormData(form);
+    const reelUrl = String(fields.get("reelUrl") || "").trim();
+    if (!platformFor(reelUrl)) {
+      show("error", "Please use a public YouTube, Instagram or TikTok reel link.");
+      return;
+    }
+    if (!endpoint || !key) {
+      show("error", "The contest submission service is not active yet. Please try again shortly.");
+      return;
+    }
+
+    const payload = {
+      businessName: String(fields.get("businessName") || "").trim(),
+      contactName: String(fields.get("contactName") || "").trim(),
+      email: String(fields.get("email") || "").trim(),
+      website: String(fields.get("website") || "").trim(),
+      category: String(fields.get("category") || "").trim(),
+      reelUrl,
+    };
+
+    if (button) button.disabled = true;
+    if (status) status.className = "";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error(result.error || "We could not submit your reel. Please try again shortly.");
+      form.reset();
+      show("success", "Reel received. Our team will review it before it appears in the Voting Zone.");
+    } catch (error) {
+      show("error", error instanceof Error ? error.message : "We could not submit your reel. Please try again shortly.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+})();
+</script>`;
+
+function makeContestStandalone(html: string) {
+  return html
+    .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
+    .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
+    .replace(/\s*<div id="root"><\/div>/, "")
+    .replace("</body>", `${CONTEST_FORM_SCRIPT}</body>`);
 }
 
 /**
@@ -486,8 +573,13 @@ function prerenderRoutes(): Plugin {
           `<div id="shell" style="overflow-y:auto;background:var(--bg,#fff)"><style>#shell [style*="opacity:0"]{opacity:1!important;transform:none!important}</style>${body}</div>`,
         );
         const isServiceRoute = route.url === "/services" || route.url.startsWith("/services/");
+        const routePath = route.url.replace(/\/$/, "");
         const page =
-          route.url.replace(/\/$/, "") === "/contact" ? makeContactStandalone(rendered) : rendered;
+          routePath === "/contact"
+            ? makeContactStandalone(rendered)
+            : routePath === "/contest"
+              ? makeContestStandalone(rendered)
+              : rendered;
         fs.writeFileSync(file, isServiceRoute ? serviceLcpPreload(page) : page);
       }
 
