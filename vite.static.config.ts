@@ -254,6 +254,12 @@ const VOTING_FORM_SCRIPT = `<script>
         return;
       }
       list.innerHTML = entries.map(card).join("");
+      list.querySelectorAll("[data-vote-entry]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const entry = entries.find((item) => item.id === button.dataset.voteEntry);
+          if (entry) showModal(entry);
+        });
+      });
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Voting entries could not be loaded.", "error");
     }
@@ -314,12 +320,6 @@ const VOTING_FORM_SCRIPT = `<script>
     };
   };
 
-  list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-vote-entry]");
-    if (!button) return;
-    const entry = entries.find((item) => item.id === button.dataset.voteEntry);
-    if (entry) showModal(entry);
-  });
   document.querySelector("[data-contest-refresh]")?.addEventListener("click", (event) => { event.preventDefault(); loadEntries(); });
   loadEntries();
 })();
