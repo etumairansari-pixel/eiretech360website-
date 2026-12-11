@@ -82,6 +82,7 @@ function VotePage() {
               <ShieldCheck className="size-5 text-[#64a70b]" /> One verified email = one total vote
             </p>
             <button
+              data-contest-refresh
               onClick={() => void refresh()}
               className="text-sm font-bold text-[#156ac4] hover:text-[#0c4f9a]"
             >
@@ -103,7 +104,7 @@ function VotePage() {
             <p className="py-16 text-center text-sm text-slate-500">Loading approved reels…</p>
           ) : null}
           {!loading && !error && entries.length === 0 ? <EmptyVotingZone /> : null}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-contest-vote-list className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (
               <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} />
             ))}

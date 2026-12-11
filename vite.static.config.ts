@@ -202,6 +202,137 @@ function makeContestStandalone(html: string) {
     .replace("</body>", `${CONTEST_FORM_SCRIPT}</body>`);
 }
 
+// Voting follows the same progressive-enhancement approach as Contact and the
+// reel submission form. The voting route is often opened from a shared reel on
+// a phone, where a delayed React hydration could leave the OTP input looking
+// focused but unable to accept keystrokes. This small native implementation
+// owns the list, OTP modal and vote request, so it remains interactive without
+// the large application runtime.
+const VOTING_FORM_SCRIPT = `<script>
+(() => {
+  const base = ${JSON.stringify((staticEnv.VITE_SUPABASE_URL ?? "").replace(/\/$/, ""))};
+  const key = ${JSON.stringify(staticEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? "")};
+  const list = document.querySelector("[data-contest-vote-list]");
+  if (!list || !base || !key) return;
+
+  const headers = { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
+  const escape = (value) => String(value == null ? "" : value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
+  const platformLabel = (platform) => ({ youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok" }[platform] || "Reel");
+  const youtubeThumbnail = (entry) => {
+    if (entry.thumbnail_url) return entry.thumbnail_url;
+    if (entry.platform !== "youtube") return "";
+    try {
+      const url = new URL(entry.reel_url);
+      const bits = url.pathname.split("/").filter(Boolean);
+      const id = url.hostname.includes("youtu.be") ? bits[0] : (url.pathname.startsWith("/shorts/") ? bits[1] : url.searchParams.get("v"));
+      return id ? "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg" : "";
+    } catch (_) { return ""; }
+  };
+  const setNotice = (message, kind) => {
+    list.innerHTML = '<div class="grid min-h-64 place-items-center rounded-[1.75rem] border border-dashed border-slate-300 bg-white p-8 text-center"><p class="max-w-md text-sm leading-relaxed ' + (kind === "error" ? "text-red-700" : "text-slate-500") + '">' + escape(message) + "</p></div>";
+  };
+  const card = (entry) => {
+    const thumbnail = youtubeThumbnail(entry);
+    const poster = thumbnail
+      ? '<img class="size-full object-cover" src="' + escape(thumbnail) + '" alt="' + escape(entry.business_name) + ' reel preview" loading="lazy">'
+      : '<div class="grid size-full place-items-center p-6 text-center text-white"><span class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold">' + escape(platformLabel(entry.platform)) + ' Reel</span></div>';
+    return '<article class="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">' +
+      '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>' +
+      '<div class="p-5"><div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#156ac4]">' + escape(platformLabel(entry.platform) + (entry.category ? " · " + entry.category : "")) + '</p><h2 class="mt-2 text-xl font-extrabold leading-tight">' + escape(entry.business_name) + '</h2></div><span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Votes: <span data-vote-count="' + escape(entry.id) + '">' + Number(entry.vote_count || 0) + '</span></span></div>' +
+      '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
+  };
+
+  let entries = [];
+  const loadEntries = async () => {
+    setNotice("Loading approved reels…");
+    try {
+      const response = await fetch(base + "/rest/v1/contest_voting_entries?select=id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at&order=created_at.desc&limit=24", { headers });
+      if (!response.ok) throw new Error("Voting entries could not be loaded.");
+      entries = await response.json();
+      if (!entries.length) {
+        setNotice("The first approved reels are coming soon. Check back soon or submit your own public reel.");
+        return;
+      }
+      list.innerHTML = entries.map(card).join("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Voting entries could not be loaded.", "error");
+    }
+  };
+
+  const closeModal = () => document.querySelector("[data-vote-modal]")?.remove();
+  const showModal = (entry) => {
+    closeModal();
+    const modal = document.createElement("div");
+    modal.dataset.voteModal = "true";
+    modal.className = "fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm";
+    modal.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Verify your vote" class="w-full max-w-md rounded-[1.5rem] bg-white p-6 shadow-2xl"><button type="button" data-close-vote class="float-right text-sm font-bold text-slate-500 hover:text-slate-900">Close</button><div class="clear-both"><p class="text-3xl text-[#156ac4]">✉</p><p class="mt-4 text-xs font-bold uppercase tracking-[.18em] text-[#156ac4]">One vote per email</p><h2 class="mt-2 text-2xl font-extrabold">Vote for ' + escape(entry.business_name) + '</h2><p data-vote-description class="mt-2 text-sm leading-relaxed text-slate-600">Enter your email and we’ll send a 6-digit verification code. No password or profile is needed.</p></div><form data-email-form class="mt-6 grid gap-4"><input required type="email" name="email" placeholder="you@email.com" autocomplete="email" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-[#156ac4] focus:ring-4 focus:ring-[#156ac4]/10"><button class="rounded-xl bg-[#156ac4] px-4 py-3 font-bold text-white hover:bg-[#0c4f9a]">Send verification code</button></form><p data-vote-error role="alert" class="hidden mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"></p></div>';
+    document.body.appendChild(modal);
+    modal.querySelector("[data-close-vote]").addEventListener("click", closeModal);
+    modal.addEventListener("click", (event) => { if (event.target === modal) closeModal(); });
+    const showError = (message) => { const el = modal.querySelector("[data-vote-error]"); el.textContent = message; el.classList.remove("hidden"); };
+    const clearError = () => { const el = modal.querySelector("[data-vote-error]"); el.textContent = ""; el.classList.add("hidden"); };
+    modal.querySelector("[data-email-form]").addEventListener("submit", async (event) => {
+      event.preventDefault(); clearError();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
+      const button = form.querySelector("button"); button.disabled = true; button.textContent = "Sending…";
+      try {
+        const response = await fetch(base + "/auth/v1/otp", { method: "POST", headers, body: JSON.stringify({ email, create_user: true }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.msg || result.message || "Could not send a code.");
+        form.outerHTML = '<form data-code-form class="mt-6 grid gap-4"><input required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="token" placeholder="6-digit code" autocomplete="one-time-code" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xl font-bold tracking-[.35em] outline-none focus:border-[#156ac4] focus:ring-4 focus:ring-[#156ac4]/10"><button class="rounded-xl bg-[#64a70b] px-4 py-3 font-bold text-white hover:bg-[#528d09]">Verify and cast my vote</button><button type="button" data-use-other-email class="text-sm font-bold text-[#156ac4]">Use another email</button></form>';
+        modal.querySelector("[data-vote-description]").textContent = "Enter the code sent to " + email + ".";
+        bindCodeForm(email);
+      } catch (error) {
+        showError(error instanceof Error ? error.message : "Could not send a code.");
+        button.disabled = false; button.textContent = "Send verification code";
+      }
+    });
+    const bindCodeForm = (email) => {
+      const form = modal.querySelector("[data-code-form]");
+      form.querySelector("[data-use-other-email]").addEventListener("click", () => { closeModal(); showModal(entry); });
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault(); clearError();
+        if (!form.reportValidity()) return;
+        const button = form.querySelector('button[type="submit"]'); button.disabled = true; button.textContent = "Confirming…";
+        try {
+          const token = String(new FormData(form).get("token") || "").replace(/\\D/g, "");
+          const verified = await fetch(base + "/auth/v1/verify", { method: "POST", headers, body: JSON.stringify({ type: "email", email, token }) });
+          const session = await verified.json().catch(() => ({}));
+          if (!verified.ok || !session.access_token) throw new Error(session.msg || session.message || "That verification code is not valid. Please try again.");
+          const voted = await fetch(base + "/functions/v1/cast-contest-vote", { method: "POST", headers: { ...headers, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ entryId: entry.id }) });
+          const result = await voted.json().catch(() => ({}));
+          if (!voted.ok || !result.success) throw new Error(result.error || "Your vote could not be recorded. Please try again shortly.");
+          const count = document.querySelector('[data-vote-count="' + entry.id + '"]'); if (count) count.textContent = String(result.voteCount);
+          closeModal();
+        } catch (error) {
+          showError(error instanceof Error ? error.message : "Could not record your vote.");
+          button.disabled = false; button.textContent = "Verify and cast my vote";
+        }
+      });
+    };
+  };
+
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-vote-entry]");
+    if (!button) return;
+    const entry = entries.find((item) => item.id === button.dataset.voteEntry);
+    if (entry) showModal(entry);
+  });
+  document.querySelector("[data-contest-refresh]")?.addEventListener("click", (event) => { event.preventDefault(); loadEntries(); });
+  loadEntries();
+})();
+</script>`;
+
+function makeVotingStandalone(html: string) {
+  return html
+    .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
+    .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
+    .replace(/\s*<div id="root"><\/div>/, "")
+    .replace("</body>", `${VOTING_FORM_SCRIPT}</body>`);
+}
+
 /**
  * Tailwind emits a single ~100 KB stylesheet, and as a plain <link> it is a
  * render-blocking request sitting one round trip behind the document — worth
@@ -579,7 +710,9 @@ function prerenderRoutes(): Plugin {
             ? makeContactStandalone(rendered)
             : routePath === "/contest"
               ? makeContestStandalone(rendered)
-              : rendered;
+              : routePath === "/contest/vote"
+                ? makeVotingStandalone(rendered)
+                : rendered;
         fs.writeFileSync(file, isServiceRoute ? serviceLcpPreload(page) : page);
       }
 
