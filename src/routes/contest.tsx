@@ -27,7 +27,7 @@ function ContestPage() {
   if (!contestCampaign.enabled) return <Navigate to="/" replace />;
 
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [status, setStatus] = useState<"success" | "error" | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const onTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
 
@@ -38,28 +38,19 @@ function ContestPage() {
 
     const payload = contestSubmissionFromForm(new FormData(form), turnstileToken);
     if (!platformForReelUrl(payload.reelUrl)) {
-      setNotice({
-        tone: "error",
-        text: "Use a public YouTube, Instagram or TikTok reel link.",
-      });
+      setStatus("error");
       return;
     }
 
     setSending(true);
-    setNotice(null);
+    setStatus(null);
     try {
       await submitContestEntry(payload);
       form.reset();
       setTurnstileToken("");
-      setNotice({
-        tone: "success",
-        text: "Reel received. Our team will review it before it appears in the Voting Zone.",
-      });
-    } catch (error) {
-      setNotice({
-        tone: "error",
-        text: error instanceof Error ? error.message : "We could not submit your reel.",
-      });
+      setStatus("success");
+    } catch {
+      setStatus("error");
     } finally {
       setSending(false);
     }
@@ -154,11 +145,7 @@ function ContestPage() {
             </ul>
           </aside>
 
-          <form
-            onSubmit={submit}
-            className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-xl shadow-[#072052]/[.06] md:p-9"
-            aria-busy={sending}
-          >
+          <form id="contest-form" onSubmit={submit} className="dm-contact-form" aria-busy={sending}>
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-6">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight">
@@ -183,8 +170,9 @@ function ContestPage() {
               </p>
             ) : null}
 
-            <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <Field label="Business name" required>
+            <div className="dm-contact-fields">
+              <label>
+                Business name *
                 <input
                   required
                   name="businessName"
@@ -192,8 +180,9 @@ function ContestPage() {
                   placeholder="Your brand or shop"
                   autoComplete="organization"
                 />
-              </Field>
-              <Field label="Your name" required>
+              </label>
+              <label>
+                Your name *
                 <input
                   required
                   name="contactName"
@@ -201,8 +190,9 @@ function ContestPage() {
                   placeholder="Contact person"
                   autoComplete="name"
                 />
-              </Field>
-              <Field label="Business email" required>
+              </label>
+              <label>
+                Business email *
                 <input
                   required
                   type="email"
@@ -211,8 +201,9 @@ function ContestPage() {
                   placeholder="you@business.com"
                   autoComplete="email"
                 />
-              </Field>
-              <Field label="Website or social profile">
+              </label>
+              <label>
+                Website or social profile
                 <input
                   type="url"
                   name="website"
@@ -220,11 +211,13 @@ function ContestPage() {
                   placeholder="https://"
                   autoComplete="url"
                 />
-              </Field>
-              <Field label="Reel category">
+              </label>
+              <label>
+                Reel category
                 <input name="category" maxLength={80} placeholder="Fashion, food, tech..." />
-              </Field>
-              <Field label="Public reel link" required>
+              </label>
+              <label>
+                Public reel link *
                 <input
                   required
                   type="url"
@@ -232,7 +225,7 @@ function ContestPage() {
                   maxLength={500}
                   placeholder="YouTube, Instagram or TikTok URL"
                 />
-              </Field>
+              </label>
             </div>
             <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-slate-600">
               <input required type="checkbox" className="mt-1 size-4 accent-[#156ac4]" />
@@ -244,18 +237,21 @@ function ContestPage() {
             <div className="mt-5">
               <Turnstile onVerify={onTurnstileVerify} />
             </div>
-            {notice ? (
-              <p
-                role="status"
-                className={`mt-5 rounded-xl px-4 py-3 text-sm ${notice.tone === "success" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}
-              >
-                {notice.text}
-              </p>
-            ) : null}
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <div
+              role="status"
+              aria-live="polite"
+              className={status ? `dm-contact-status ${status}` : undefined}
+            >
+              {status === "success"
+                ? "Reel received. Our team will review it before it appears in the Voting Zone."
+                : status === "error"
+                  ? "Please use a public YouTube, Instagram or TikTok reel link, then try again."
+                  : ""}
+            </div>
+            <div className="dm-actions">
               <button
                 disabled={sending || !contestIsConfigured}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#156ac4] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0c4f9a] disabled:cursor-not-allowed disabled:opacity-60"
+                className="dm-button"
                 type="submit"
               >
                 {sending ? "Submitting…" : "Submit for approval"} <ArrowRight size={17} />
@@ -268,27 +264,5 @@ function ContestPage() {
         </section>
       </div>
     </Shell>
-  );
-}
-
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="grid gap-2 text-sm font-bold text-slate-800">
-      <span>
-        {label}
-        {required ? " *" : ""}
-      </span>
-      <span className="[&>input]:w-full [&>input]:rounded-xl [&>input]:border [&>input]:border-slate-200 [&>input]:bg-slate-50 [&>input]:px-4 [&>input]:py-3 [&>input]:text-sm [&>input]:font-normal [&>input]:outline-none [&>input]:transition [&>input]:placeholder:text-slate-400 [&>input:focus]:border-[#156ac4] [&>input:focus]:bg-white [&>input:focus]:ring-4 [&>input:focus]:ring-[#156ac4]/10">
-        {children}
-      </span>
-    </label>
   );
 }
