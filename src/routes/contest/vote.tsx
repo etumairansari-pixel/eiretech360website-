@@ -101,7 +101,9 @@ function VotePage() {
             </div>
           ) : null}
           {loading ? (
-            <p className="py-16 text-center text-sm text-slate-500">Loading approved reels…</p>
+            <p data-contest-loading className="py-16 text-center text-sm text-slate-500">
+              Loading approved reels…
+            </p>
           ) : null}
           {!loading && !error && entries.length === 0 ? <EmptyVotingZone /> : null}
           <div data-contest-vote-list className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -203,6 +205,9 @@ function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }
             Watch <ExternalLink className="size-4" />
           </a>
           <button
+            type="button"
+            data-vote-entry={entry.id}
+            data-vote-name={entry.business_name}
             onClick={onVote}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]"
           >

@@ -213,6 +213,7 @@ const VOTING_FORM_SCRIPT = `<script>
   const base = ${JSON.stringify((staticEnv.VITE_SUPABASE_URL ?? "").replace(/\/$/, ""))};
   const key = ${JSON.stringify(staticEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? "")};
   const list = document.querySelector("[data-contest-vote-list]");
+  const loadingLabel = document.querySelector("[data-contest-loading]");
   if (!list || !base || !key) return;
 
   const headers = { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
@@ -231,6 +232,7 @@ const VOTING_FORM_SCRIPT = `<script>
   const setNotice = (message, kind) => {
     list.innerHTML = '<div class="grid min-h-64 place-items-center rounded-[1.75rem] border border-dashed border-slate-300 bg-white p-8 text-center"><p class="max-w-md text-sm leading-relaxed ' + (kind === "error" ? "text-red-700" : "text-slate-500") + '">' + escape(message) + "</p></div>";
   };
+  const hideLoading = () => { if (loadingLabel) loadingLabel.hidden = true; };
   const card = (entry) => {
     const thumbnail = youtubeThumbnail(entry);
     const poster = thumbnail
@@ -239,7 +241,7 @@ const VOTING_FORM_SCRIPT = `<script>
     return '<article class="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">' +
       '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>' +
       '<div class="p-5"><div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#156ac4]">' + escape(platformLabel(entry.platform) + (entry.category ? " · " + entry.category : "")) + '</p><h2 class="mt-2 text-xl font-extrabold leading-tight">' + escape(entry.business_name) + '</h2></div><span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Votes: <span data-vote-count="' + escape(entry.id) + '">' + Number(entry.vote_count || 0) + '</span></span></div>' +
-      '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
+      '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" onclick="window.__eiretechOpenVote(this.dataset.voteEntry,this.dataset.voteName)" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
   };
 
   let entries = [];
@@ -250,17 +252,14 @@ const VOTING_FORM_SCRIPT = `<script>
       if (!response.ok) throw new Error("Voting entries could not be loaded.");
       entries = await response.json();
       if (!entries.length) {
+        hideLoading();
         setNotice("The first approved reels are coming soon. Check back soon or submit your own public reel.");
         return;
       }
+      hideLoading();
       list.innerHTML = entries.map(card).join("");
-      list.querySelectorAll("[data-vote-entry]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const entry = entries.find((item) => item.id === button.dataset.voteEntry);
-          if (entry) showModal(entry);
-        });
-      });
     } catch (error) {
+      hideLoading();
       setNotice(error instanceof Error ? error.message : "Voting entries could not be loaded.", "error");
     }
   };
@@ -318,6 +317,13 @@ const VOTING_FORM_SCRIPT = `<script>
         }
       });
     };
+  };
+
+  // Each rendered Vote button calls this native action directly. It is not
+  // dependent on React hydration or delegated click timing.
+  window.__eiretechOpenVote = (entryId, name) => {
+    const entry = entries.find((item) => item.id === entryId) || { id: entryId, business_name: name || "this reel" };
+    showModal(entry);
   };
 
   document.querySelector("[data-contest-refresh]")?.addEventListener("click", (event) => { event.preventDefault(); loadEntries(); });
