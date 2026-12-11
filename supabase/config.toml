@@ -1,0 +1,4 @@
+project_id = "ovmwpsuwauoowalfwzlf"
+
+[auth.email]
+otp_length = 6
