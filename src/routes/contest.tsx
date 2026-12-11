@@ -24,12 +24,13 @@ export const Route = createFileRoute("/contest")({
 });
 
 function ContestPage() {
-  if (!contestCampaign.enabled) return <Navigate to="/" replace />;
-
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<"success" | "error" | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const onTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+
+  if (!contestCampaign.enabled) return <Navigate to="/" replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,18 +39,23 @@ function ContestPage() {
 
     const payload = contestSubmissionFromForm(new FormData(form), turnstileToken);
     if (!platformForReelUrl(payload.reelUrl)) {
+      setErrorMessage("Please use a public YouTube, Instagram or TikTok reel link.");
       setStatus("error");
       return;
     }
 
     setSending(true);
     setStatus(null);
+    setErrorMessage("");
     try {
       await submitContestEntry(payload);
       form.reset();
       setTurnstileToken("");
       setStatus("success");
-    } catch {
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "We could not submit your reel. Please try again shortly.",
+      );
       setStatus("error");
     } finally {
       setSending(false);
@@ -245,7 +251,7 @@ function ContestPage() {
               {status === "success"
                 ? "Reel received. Our team will review it before it appears in the Voting Zone."
                 : status === "error"
-                  ? "Please use a public YouTube, Instagram or TikTok reel link, then try again."
+                  ? errorMessage
                   : ""}
             </div>
             <div className="dm-actions">

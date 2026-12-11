@@ -76,14 +76,19 @@ async function supabaseAdminRequest(method, restPath, body) {
     throw error;
   }
 
+  // New Supabase `sb_secret_…` keys are opaque API keys, not JWTs. Sending
+  // one as a Bearer token makes the gateway reject it. Legacy service-role
+  // JWTs still require the Authorization header.
+  const headers = {
+    apikey: key,
+    "Content-Type": "application/json",
+    Prefer: "return=representation",
+  };
+  if (!key.startsWith("sb_secret_")) headers.Authorization = `Bearer ${key}`;
+
   const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${restPath}`, {
     method,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
+    headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const payload = await response.json().catch(() => null);

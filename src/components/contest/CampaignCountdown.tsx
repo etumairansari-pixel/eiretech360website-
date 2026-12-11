@@ -19,6 +19,13 @@ function useCampaignTime(endsAt: string) {
   const [time, setTime] = useState<TimeLeft>(null);
 
   useEffect(() => {
+    // A blank or invalid date means the UI only shows “Deadline to be
+    // announced”. Do not keep a one-second timer running in that case.
+    if (!Number.isFinite(Date.parse(endsAt))) {
+      setTime(null);
+      return;
+    }
+
     const update = () => setTime(calculateTimeLeft(endsAt));
     update();
     const interval = window.setInterval(update, 1_000);
