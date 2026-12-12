@@ -86,7 +86,7 @@ function ContestPage() {
                 <img
                   src={contestPrizeImage}
                   alt="€100 winner cash prize"
-                  className="mx-auto h-36 w-full max-w-xs object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,.3)]"
+                  className="mx-auto h-52 w-full max-w-md object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,.32)]"
                 />
                 <div className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/90">
                   Top-voted reel wins it all <ArrowRight className="size-4 text-[#d6ff2c]" />
