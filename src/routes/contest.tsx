@@ -95,6 +95,10 @@ function ContestPage() {
                 <p className="mt-5 text-2xl font-bold leading-tight text-white md:text-3xl">
                   Show your brand. <span className="italic text-[#d6ff2c]">Own the moment.</span>
                 </p>
+                <div className="mt-6 inline-flex items-center gap-3 border border-[#ffca28] bg-[#ffb300] px-4 py-3 text-[#071a40] shadow-[0_12px_30px_rgba(255,179,0,.26)]">
+                  <Trophy className="size-6" fill="currentColor" />
+                  <span className="text-sm font-extrabold uppercase tracking-[.12em]">Win €100 cash prize</span>
+                </div>
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-blue-100/85">
                   {contestCampaign.description ||
                     "Post your business reel, get approved, and bring your audience to vote. The most-voted reel wins an exciting cash prize."}
@@ -136,11 +140,11 @@ function ContestPage() {
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-cyan-300/80 bg-[linear-gradient(145deg,rgba(9,76,176,.92),rgba(5,27,78,.97)_68%)] p-6 shadow-[0_25px_70px_rgba(0,0,0,.38)] md:p-8">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-cyan-300/20 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#d6ff2c]/80 bg-[linear-gradient(145deg,rgba(19,106,221,.98),rgba(7,29,83,.99)_68%)] p-6 shadow-[0_25px_70px_rgba(0,0,0,.38)] md:p-8">
+              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#d6ff2c]/25 blur-3xl" />
               <div className="relative">
-                <div className="flex items-center justify-center gap-3 border-b border-white/15 pb-4 text-xl font-extrabold uppercase tracking-wide text-white">
-                  <Trophy className="size-7 text-[#d6ff2c]" /> Winner&apos;s prize
+                <div className="flex items-center justify-center gap-3 border-b border-white/20 pb-4 text-xl font-extrabold uppercase tracking-wide text-[#d6ff2c]">
+                  <Trophy className="size-7" fill="currentColor" /> Win €100 cash prize
                 </div>
                 <img
                   src={contestPrizeImage}
@@ -148,6 +152,7 @@ function ContestPage() {
                   className="mx-auto h-48 w-full max-w-sm object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,.5)]"
                 />
                 <p className="-mt-5 text-center text-xl font-bold text-white">For the top-voted reel</p>
+                <p className="mt-1 text-center text-sm font-semibold text-blue-100/85">Bring your audience. Earn their votes. Take the prize.</p>
                 <div className="mt-6 space-y-2">
                   {[
                     [Film, "Open for business reel submissions"],
@@ -156,7 +161,7 @@ function ContestPage() {
                   ].map(([Icon, label]) => {
                     const BenefitIcon = Icon as typeof Film;
                     return (
-                      <div key={label as string} className="flex items-center gap-3 border border-white/10 bg-[#061940]/55 px-3 py-3 text-sm font-semibold text-blue-50">
+                      <div key={label as string} className="flex items-center gap-3 border border-white/15 bg-[#061940]/70 px-3 py-3 text-sm font-semibold text-blue-50">
                         <BenefitIcon className="size-5 shrink-0 text-[#d6ff2c]" /> {label as string}
                       </div>
                     );
