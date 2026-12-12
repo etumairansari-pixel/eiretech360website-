@@ -1,10 +1,9 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, ShieldCheck, Upload, Vote } from "lucide-react";
+import { ArrowRight, CheckCircle2, Film, ShieldCheck, Trophy, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { contestCampaign, headFor } from "@/content";
-import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   contestIsConfigured,
   contestSubmissionFromForm,
@@ -72,22 +71,34 @@ function ContestPage() {
           <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
             <div className="relative mx-auto w-full max-w-xl py-8 lg:py-0">
-              <div className="relative rotate-[-3deg] rounded-[2.4rem] border-[6px] border-white bg-[#d6ff2c] p-6 text-[#071a40] md:p-9">
-                <p className="relative text-5xl font-black uppercase leading-[.84] tracking-[-.07em] md:text-7xl">
-                  Brand reel
-                </p>
-                <p className="relative mt-2 rounded-2xl bg-[#071a40] px-5 py-4 text-4xl font-black uppercase leading-none tracking-[-.055em] text-white md:text-6xl">
+              <div className="absolute inset-5 rotate-[8deg] rounded-[1.7rem] bg-[#9bc411]" />
+              <div className="absolute inset-3 -rotate-[4deg] rounded-[1.7rem] bg-[#d6ff2c]" />
+              <div className="relative rounded-[1.7rem] border-2 border-[#d6ff2c] bg-[#507c0d] p-7 text-white md:p-9">
+                <div className="flex items-center justify-between gap-4 text-lg font-black uppercase tracking-wide">
+                  <span>Brand reel</span>
+                  <Film className="size-8 text-[#d6ff2c]" />
+                </div>
+                <p className="mt-3 inline-block -rotate-1 bg-[#d6ff2c] px-4 py-2 text-4xl font-black uppercase leading-none tracking-[-.055em] text-[#071a40] md:text-5xl">
                   Challenge
                 </p>
-                <div className="relative mt-7 inline-flex rotate-[2deg] items-center gap-2 rounded-xl bg-white px-4 py-3 text-lg font-black uppercase leading-none shadow-none md:text-xl">
-                  Show your brand. <span className="bg-[#d6ff2c] px-1.5 py-1">Own the moment.</span>
+                <div className="my-7 h-px bg-white/40" />
+                <p className="text-center text-xs font-black uppercase tracking-[.32em] text-[#d6ff2c]">Win</p>
+                <div className="mt-1 flex items-center justify-center gap-3 text-[#f8ff62]">
+                  <Trophy className="size-10" fill="currentColor" />
+                  <span className="text-6xl font-black leading-none tracking-[-.08em] md:text-7xl">€100</span>
+                  <Trophy className="size-10" fill="currentColor" />
+                </div>
+                <p className="mx-auto mt-4 w-fit -rotate-1 bg-white px-4 py-2 text-sm font-black uppercase tracking-[.18em] text-[#071a40]">
+                  Cash prize
+                </p>
+                <div className="mt-7 flex items-center justify-center gap-2 text-sm font-bold text-white/90">
+                  Top-voted reel wins it all <ArrowRight className="size-4 text-[#d6ff2c]" />
                 </div>
               </div>
             </div>
 
             <div className="max-w-3xl lg:pl-5">
-              <img src={contestPrizeImage} alt="€100 winner prize" className="h-28 w-52 object-contain object-left drop-shadow-[0_12px_18px_rgba(0,0,0,.3)]" />
-              <h1 className="mt-4 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
+              <h1 className="text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
                 Show Your Brand.<br />
                 <span className="text-[#d6ff2c]">Own The Moment.</span>
               </h1>
