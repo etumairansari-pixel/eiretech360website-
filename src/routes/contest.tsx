@@ -67,50 +67,50 @@ function ContestPage() {
   return (
     <Shell>
       <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
-        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-16 pt-36 text-white md:pb-20 md:pt-40">
+        <section className="relative overflow-hidden bg-[#071a40] px-4 pb-7 pt-24 text-white sm:px-6 sm:pb-16 sm:pt-36 md:pb-20 md:pt-40">
           <div className="pointer-events-none absolute -left-32 bottom-[-17rem] size-[38rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
-          <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
-            <div className="relative mx-auto w-full max-w-xl py-8 lg:py-0">
-              <div className="absolute inset-5 rotate-[8deg] rounded-[1.7rem] bg-[#9bc411]" />
-              <div className="absolute inset-3 -rotate-[4deg] rounded-[1.7rem] bg-[#d6ff2c]" />
-              <div className="relative rounded-[1.7rem] border-2 border-[#d6ff2c] bg-[#507c0d] p-7 text-white md:p-9">
-                <div className="flex items-center justify-between gap-4 text-lg font-black uppercase tracking-wide">
+          <div className="relative mx-auto grid max-w-7xl gap-6 sm:gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
+            <div className="relative mx-auto w-full max-w-[17rem] py-2 sm:max-w-xl sm:py-8 lg:py-0">
+              <div className="absolute inset-3 rotate-[8deg] rounded-[1.7rem] bg-[#9bc411] sm:inset-5" />
+              <div className="absolute inset-2 -rotate-[4deg] rounded-[1.7rem] bg-[#d6ff2c] sm:inset-3" />
+              <div className="relative rounded-[1.25rem] border-2 border-[#d6ff2c] bg-[#507c0d] p-4 text-white sm:rounded-[1.7rem] sm:p-7 md:p-9">
+                <div className="flex items-center justify-between gap-4 text-sm font-black uppercase tracking-wide sm:text-lg">
                   <span>Brand reel</span>
                   <Film className="size-8 text-[#d6ff2c]" />
                 </div>
-                <p className="mt-3 inline-block -rotate-1 bg-[#d6ff2c] px-4 py-2 text-4xl font-black uppercase leading-none tracking-[-.055em] text-[#071a40] md:text-5xl">
+                <p className="mt-2 inline-block -rotate-1 bg-[#d6ff2c] px-3 py-1.5 text-3xl font-black uppercase leading-none tracking-[-.055em] text-[#071a40] sm:mt-3 sm:px-4 sm:py-2 sm:text-4xl md:text-5xl">
                   Challenge
                 </p>
-                <div className="my-7 h-px bg-white/40" />
+                <div className="my-4 h-px bg-white/40 sm:my-7" />
                 <img
                   src={contestPrizeImage}
                   alt="€100 winner cash prize"
-                  className="mx-auto h-32 w-full max-w-xs object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,.32)] sm:h-40 sm:max-w-sm md:h-48 md:max-w-md lg:h-[16.25rem] lg:max-w-lg"
+                  className="mx-auto h-24 w-full max-w-[13rem] object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,.32)] sm:h-40 sm:max-w-sm md:h-48 md:max-w-md lg:h-[16.25rem] lg:max-w-lg"
                 />
-                <div className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/90">
+                <div className="mt-1 flex items-center justify-center gap-2 text-xs font-bold text-white/90 sm:mt-3 sm:text-sm">
                   Top-voted reel wins it all <ArrowRight className="size-4 text-[#d6ff2c]" />
                 </div>
               </div>
             </div>
 
             <div className="max-w-3xl lg:pl-5">
-              <h1 className="text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
+              <h1 className="text-[2.45rem] font-extrabold leading-[.9] tracking-[-.055em] sm:text-5xl md:text-7xl">
                 Show Your Brand.<br />
                 <span className="text-[#d6ff2c]">Own The Moment.</span>
               </h1>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#contest-form" className="inline-flex items-center gap-3 rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white">
-                  <Upload size={20} /> Submit your reel now <ArrowRight size={20} />
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+                <a href="#contest-form" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#d6ff2c] px-3 py-3 text-xs font-bold text-[#071a40] transition hover:bg-white sm:gap-3 sm:rounded-xl sm:px-5 sm:py-4 sm:text-base">
+                  <Upload size={18} /> Submit reel <ArrowRight size={18} />
                 </a>
-                <Link to="/contest/vote" className="inline-flex items-center gap-3 rounded-xl border-2 border-white px-5 py-4 font-bold text-white transition hover:border-[#d6ff2c] hover:text-[#d6ff2c]">
-                  <Vote size={20} /> View the Voting Zone <ArrowRight size={20} />
+                <Link to="/contest/vote" className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-white px-3 py-3 text-xs font-bold text-white transition hover:border-[#d6ff2c] hover:text-[#d6ff2c] sm:gap-3 sm:rounded-xl sm:px-5 sm:py-4 sm:text-base">
+                  <Vote size={18} /> Vote <ArrowRight size={18} />
                 </Link>
               </div>
-              <div className="mt-9 flex flex-wrap gap-3">
+              <div className="mt-5 grid grid-cols-3 gap-2 sm:mt-9 sm:flex sm:flex-wrap sm:gap-3">
                 {[["1", "Post your reel"], ["2", "Submit the link"], ["3", "Get votes"]].map(([number, label]) => (
-                  <span key={number} className="inline-flex items-center gap-3 rounded-xl border border-[#52658c] bg-[#0b214c] px-4 py-3 text-sm font-bold text-white">
-                    <b className="grid size-8 place-items-center rounded-full bg-[#d6ff2c] text-[#071a40]">{number}</b>
+                  <span key={number} className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#52658c] bg-[#0b214c] px-2 py-2 text-[10px] font-bold text-white sm:gap-3 sm:rounded-xl sm:px-4 sm:py-3 sm:text-sm">
+                    <b className="grid size-6 place-items-center rounded-full bg-[#d6ff2c] text-[#071a40] sm:size-8">{number}</b>
                     {label}
                   </span>
                 ))}
