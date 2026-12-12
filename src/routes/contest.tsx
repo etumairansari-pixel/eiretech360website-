@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Trophy, Upload, Vote } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
@@ -72,16 +72,13 @@ function ContestPage() {
           <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
             <div className="relative mx-auto w-full max-w-xl py-8 lg:py-0">
-              <p className="mb-7 inline-flex items-center gap-2 -rotate-2 text-sm font-extrabold uppercase tracking-[.2em] text-white md:text-base">
-                <Sparkles className="size-5 text-[#d6ff2c]" /> {contestCampaign.label || "Now live · EireTech360 presents"}
-              </p>
               <div className="relative rotate-[-3deg] rounded-[2.4rem] border-[6px] border-white bg-[#d6ff2c] p-6 text-[#071a40] md:p-9">
                 <span className="absolute -left-5 top-14 size-14 rounded-full bg-[#d6ff2c]" />
                 <span className="absolute -right-4 -top-8 size-24 rounded-full bg-[#c7ed18]" />
                 <p className="relative text-5xl font-black uppercase leading-[.84] tracking-[-.07em] md:text-7xl">
                   Brand reel
                 </p>
-                <p className="relative mt-5 rounded-2xl bg-[#071a40] px-5 py-4 text-4xl font-black uppercase leading-none tracking-[-.055em] text-white md:text-6xl">
+                <p className="relative mt-2 rounded-2xl bg-[#071a40] px-5 py-4 text-4xl font-black uppercase leading-none tracking-[-.055em] text-white md:text-6xl">
                   Challenge
                 </p>
                 <div className="relative mt-7 inline-flex rotate-[2deg] items-center gap-2 rounded-xl bg-white px-4 py-3 text-lg font-black uppercase leading-none shadow-none md:text-xl">
@@ -91,23 +88,15 @@ function ContestPage() {
             </div>
 
             <div className="max-w-3xl lg:pl-5">
-              <p className="flex items-center gap-4 text-sm font-bold uppercase tracking-[.25em] text-[#d6ff2c]">
-                <span className="h-px w-12 bg-[#d6ff2c]" /> Join the contest
-              </p>
-              <h1 className="mt-6 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
+              <div className="inline-flex items-center border-2 border-[#ffcf31] bg-[#ffb300] px-4 py-2 text-[#071a40]">
+                <Trophy className="mr-2 size-6" fill="currentColor" />
+                <span className="text-sm font-black uppercase tracking-[.1em]">Win €100 cash prize</span>
+                <img src={contestPrizeImage} alt="€100 winner prize" className="ml-3 h-12 w-20 object-contain" />
+              </div>
+              <h1 className="mt-7 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
                 Show Your Brand.<br />
                 <span className="text-[#d6ff2c]">Own The Moment.</span>
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-blue-100/90 md:text-xl">
-                {contestCampaign.description ||
-                  "Post your business reel, get approved, and bring your audience to vote. The most-voted reel wins an exciting cash prize."}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 bg-[#ffb300] px-4 py-2.5 text-sm font-black uppercase tracking-[.08em] text-[#071a40]">
-                  <Trophy className="size-5" fill="currentColor" /> Win €100 cash prize
-                </span>
-                <img src={contestPrizeImage} alt="€100 winner prize" className="h-16 w-24 object-contain" />
-              </div>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#contest-form" className="inline-flex items-center gap-3 rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white">
                   <Upload size={20} /> Submit your reel now <ArrowRight size={20} />
