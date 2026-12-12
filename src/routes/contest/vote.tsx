@@ -55,10 +55,11 @@ function VotePage() {
     <Shell>
       <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
         <section className="relative overflow-hidden bg-[#071a40] px-6 pb-14 pt-36 text-white md:pb-20 md:pt-44">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_84%_25%,rgba(214,255,44,.21),transparent_22%),radial-gradient(circle_at_18%_85%,rgba(21,106,196,.35),transparent_32%)]" />
+          <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
+          <div className="pointer-events-none absolute -bottom-64 left-12 size-[30rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="relative mx-auto flex max-w-7xl flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="inline-flex items-center gap-2 border border-[#d6ff2c]/50 bg-[#0a2048]/75 px-3 py-1.5 text-xs font-bold uppercase tracking-[.22em] text-[#d6ff2c]">
+              <p className="inline-flex items-center gap-2 border border-[#d6ff2c]/60 bg-[#0a2048] px-3 py-1.5 text-xs font-bold uppercase tracking-[.22em] text-[#d6ff2c]">
                 <Vote className="size-4" /> Brand Reel Challenge
               </p>
               <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[.98] tracking-tight md:text-7xl">
@@ -69,12 +70,12 @@ function VotePage() {
                 can cast one vote across the whole contest.
               </p>
             </div>
-            <div className="w-full shrink-0 border border-[#d6ff2c]/75 bg-[linear-gradient(135deg,rgba(17,96,205,.95),rgba(6,25,70,.98))] p-4 shadow-[0_18px_45px_rgba(0,0,0,.3)] sm:max-w-96 md:w-96">
+            <div className="w-full shrink-0 border-2 border-[#ffcf31] bg-[#ffb300] p-4 text-[#071a40] sm:max-w-96 md:w-96">
               <div className="flex items-center justify-between gap-3">
-                <p className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-[.13em] text-[#d6ff2c]">
+                <p className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-[.13em]">
                   <Trophy className="size-5" fill="currentColor" /> Win €100
                 </p>
-                <span className="text-[10px] font-bold uppercase tracking-[.14em] text-white/75">Cash prize</span>
+                <span className="text-[10px] font-bold uppercase tracking-[.14em] text-[#071a40]/70">Cash prize</span>
               </div>
               <div className="mt-1 flex items-center gap-3">
                 <img
@@ -82,13 +83,13 @@ function VotePage() {
                   alt="€100 winner prize"
                   className="h-24 w-40 shrink-0 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,.45)]"
                 />
-                <p className="text-sm font-semibold leading-relaxed text-blue-100/90">
+                <p className="text-sm font-bold leading-relaxed">
                   The top-voted reel takes home the prize.
                 </p>
               </div>
               <Link
                 to="/contest"
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 bg-[#d6ff2c] px-5 py-3 text-sm font-bold text-[#071a40] transition hover:bg-white"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#071a40] px-5 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-[#071a40]"
               >
                 <UsersRound size={17} /> Submit a reel <ArrowRight size={17} />
               </Link>

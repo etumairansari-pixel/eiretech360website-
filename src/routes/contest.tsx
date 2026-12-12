@@ -1,20 +1,8 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-  Film,
-  ShieldCheck,
-  Sparkles,
-  Trophy,
-  Upload,
-  UsersRound,
-  Vote,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Trophy, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
-import { ContestCountdown } from "@/components/contest/CampaignCountdown";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
@@ -79,133 +67,64 @@ function ContestPage() {
   return (
     <Shell>
       <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
-        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-10 pt-36 text-white md:pt-40">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_52%_32%,rgba(25,107,227,.3),transparent_22%),radial-gradient(circle_at_96%_28%,rgba(214,255,44,.14),transparent_20%),radial-gradient(circle_at_6%_90%,rgba(0,180,255,.14),transparent_22%)]" />
-          <div className="pointer-events-none absolute left-[34%] top-[18%] size-96 rounded-full border border-[#d6ff2c]/30 blur-[1px]" />
-          <div className="pointer-events-none absolute left-[38%] top-[23%] size-72 rounded-full border border-cyan-300/25" />
-          <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.32fr_.82fr] lg:items-center">
-            <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-center">
-              <div>
-                <p className="inline-flex items-center gap-2 border border-[#d6ff2c]/50 bg-[#0a2048]/75 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] text-[#d6ff2c]">
-                  <Sparkles size={14} /> {contestCampaign.label || "EireTech360 presents"}
+        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-16 pt-36 text-white md:pb-20 md:pt-40">
+          <div className="pointer-events-none absolute -left-32 bottom-[-17rem] size-[38rem] rounded-full border-[2rem] border-[#19325f]" />
+          <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
+          <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
+            <div className="relative mx-auto w-full max-w-xl py-8 lg:py-0">
+              <p className="mb-7 inline-flex items-center gap-2 -rotate-2 text-sm font-extrabold uppercase tracking-[.2em] text-white md:text-base">
+                <Sparkles className="size-5 text-[#d6ff2c]" /> {contestCampaign.label || "Now live · EireTech360 presents"}
+              </p>
+              <div className="relative rotate-[-3deg] rounded-[2.4rem] border-[6px] border-white bg-[#d6ff2c] p-6 text-[#071a40] md:p-9">
+                <span className="absolute -left-5 top-14 size-14 rounded-full bg-[#d6ff2c]" />
+                <span className="absolute -right-4 -top-8 size-24 rounded-full bg-[#c7ed18]" />
+                <p className="relative text-5xl font-black uppercase leading-[.84] tracking-[-.07em] md:text-7xl">
+                  Brand reel
                 </p>
-                <h1 className="mt-7 text-5xl font-extrabold leading-[.86] tracking-[-.06em] md:text-7xl">
-                  Brand Reel <span className="block text-[#d6ff2c]">Challenge</span>
-                </h1>
-                <p className="mt-5 text-2xl font-bold leading-tight text-white md:text-3xl">
-                  Show your brand. <span className="italic text-[#d6ff2c]">Own the moment.</span>
+                <p className="relative mt-5 rounded-2xl bg-[#071a40] px-5 py-4 text-4xl font-black uppercase leading-none tracking-[-.055em] text-white md:text-6xl">
+                  Challenge
                 </p>
-                <div className="mt-6 inline-flex items-center gap-3 border border-[#ffca28] bg-[#ffb300] px-4 py-3 text-[#071a40] shadow-[0_12px_30px_rgba(255,179,0,.26)]">
-                  <Trophy className="size-6" fill="currentColor" />
-                  <span className="text-sm font-extrabold uppercase tracking-[.12em]">Win €100 cash prize</span>
-                </div>
-                <p className="mt-6 max-w-xl text-lg leading-relaxed text-blue-100/85">
-                  {contestCampaign.description ||
-                    "Post your business reel, get approved, and bring your audience to vote. The most-voted reel wins an exciting cash prize."}
-                </p>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a
-                    href="#contest-form"
-                    className="inline-flex items-center gap-3 bg-[#d6ff2c] px-5 py-3.5 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
-                  >
-                    <Upload size={18} /> Submit your reel <ArrowRight size={18} />
-                  </a>
-                  <Link
-                    to="/contest/vote"
-                    className="inline-flex items-center gap-3 border border-white/35 bg-white/5 px-5 py-3.5 font-bold text-white transition hover:border-[#d6ff2c] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
-                  >
-                    <Vote size={18} /> View the Voting Zone <ArrowRight size={18} />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="relative mx-auto hidden w-52 lg:block" aria-hidden="true">
-                <div className="absolute -inset-10 rounded-full border border-[#d6ff2c]/45" />
-                <div className="absolute -inset-4 rounded-full border border-cyan-300/35" />
-                <div className="relative rotate-[6deg] rounded-[2rem] border-[5px] border-slate-200 bg-[#050e25] p-2 shadow-[0_25px_55px_rgba(0,0,0,.55)]">
-                  <div className="mx-auto h-4 w-20 rounded-full bg-slate-900" />
-                  <div className="relative mt-2 h-72 overflow-hidden rounded-[1.45rem] bg-[radial-gradient(circle_at_65%_20%,rgba(214,255,44,.38),transparent_25%),linear-gradient(155deg,#163b8f,#071a40_60%,#0b254f)]">
-                    <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 to-transparent" />
-                    <Film className="absolute left-5 top-6 size-7 text-white" />
-                    <div className="absolute inset-0 grid place-items-center">
-                      <span className="grid size-16 place-items-center rounded-full border-2 border-white bg-white/10 pl-1 text-white backdrop-blur-sm">
-                        <ArrowRight className="size-7 rotate-[-45deg]" />
-                      </span>
-                    </div>
-                    <div className="absolute inset-x-4 bottom-4 flex items-center justify-between text-[10px] font-bold text-white">
-                      <span>0:00 / 0:30</span><span className="text-[#d6ff2c]">YOUR REEL</span>
-                    </div>
-                  </div>
+                <div className="relative mt-7 inline-flex rotate-[2deg] items-center gap-2 rounded-xl bg-white px-4 py-3 text-lg font-black uppercase leading-none shadow-none md:text-xl">
+                  Show your brand. <span className="bg-[#d6ff2c] px-1.5 py-1">Own the moment.</span>
                 </div>
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#d6ff2c]/80 bg-[linear-gradient(145deg,rgba(19,106,221,.98),rgba(7,29,83,.99)_68%)] p-6 shadow-[0_25px_70px_rgba(0,0,0,.38)] md:p-8">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#d6ff2c]/25 blur-3xl" />
-              <div className="relative">
-                <div className="flex items-center justify-center gap-3 border-b border-white/20 pb-4 text-xl font-extrabold uppercase tracking-wide text-[#d6ff2c]">
-                  <Trophy className="size-7" fill="currentColor" /> Win €100 cash prize
-                </div>
-                <img
-                  src={contestPrizeImage}
-                  alt="€100 winner cash prize"
-                  className="mx-auto h-48 w-full max-w-sm object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,.5)]"
-                />
-                <p className="-mt-5 text-center text-xl font-bold text-white">For the top-voted reel</p>
-                <p className="mt-1 text-center text-sm font-semibold text-blue-100/85">Bring your audience. Earn their votes. Take the prize.</p>
-                <div className="mt-6 space-y-2">
-                  {[
-                    [Film, "Open for business reel submissions"],
-                    [UsersRound, "Public voting — your audience decides"],
-                    [BadgeCheck, "Approved entries appear in the Voting Zone"],
-                  ].map(([Icon, label]) => {
-                    const BenefitIcon = Icon as typeof Film;
-                    return (
-                      <div key={label as string} className="flex items-center gap-3 border border-white/15 bg-[#061940]/70 px-3 py-3 text-sm font-semibold text-blue-50">
-                        <BenefitIcon className="size-5 shrink-0 text-[#d6ff2c]" /> {label as string}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-4 border border-white/20 bg-white/5 px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
-                    {contestCampaign.endsAt.trim() ? "Campaign closes in" : "Contest status"}
-                  </p>
-                  <div className="mt-2">
-                    {contestCampaign.endsAt.trim() ? (
-                      <ContestCountdown compact />
-                    ) : (
-                      <p className="text-sm font-semibold text-white">Submissions are open now</p>
-                    )}
-                  </div>
-                </div>
-                <Link
-                  to="/contest/vote"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
-                >
-                  <UsersRound size={19} /> Meet the entries & vote <ArrowRight size={18} />
+            <div className="max-w-3xl lg:pl-5">
+              <p className="flex items-center gap-4 text-sm font-bold uppercase tracking-[.25em] text-[#d6ff2c]">
+                <span className="h-px w-12 bg-[#d6ff2c]" /> Join the contest
+              </p>
+              <h1 className="mt-6 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
+                Show Your Brand.<br />
+                <span className="text-[#d6ff2c]">Own The Moment.</span>
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-blue-100/90 md:text-xl">
+                {contestCampaign.description ||
+                  "Post your business reel, get approved, and bring your audience to vote. The most-voted reel wins an exciting cash prize."}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-2 bg-[#ffb300] px-4 py-2.5 text-sm font-black uppercase tracking-[.08em] text-[#071a40]">
+                  <Trophy className="size-5" fill="currentColor" /> Win €100 cash prize
+                </span>
+                <img src={contestPrizeImage} alt="€100 winner prize" className="h-16 w-24 object-contain" />
+              </div>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#contest-form" className="inline-flex items-center gap-3 rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white">
+                  <Upload size={20} /> Submit your reel now <ArrowRight size={20} />
+                </a>
+                <Link to="/contest/vote" className="inline-flex items-center gap-3 rounded-xl border-2 border-white px-5 py-4 font-bold text-white transition hover:border-[#d6ff2c] hover:text-[#d6ff2c]">
+                  <Vote size={20} /> View the Voting Zone <ArrowRight size={20} />
                 </Link>
               </div>
+              <div className="mt-9 flex flex-wrap gap-3">
+                {[["1", "Post your reel"], ["2", "Submit the link"], ["3", "Get votes"]].map(([number, label]) => (
+                  <span key={number} className="inline-flex items-center gap-3 rounded-xl border border-[#52658c] bg-[#0b214c] px-4 py-3 text-sm font-bold text-white">
+                    <b className="grid size-8 place-items-center rounded-full bg-[#d6ff2c] text-[#071a40]">{number}</b>
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="relative mx-auto mt-10 grid max-w-7xl border-t border-white/15 pt-7 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [Sparkles, "Grow your brand", "Get reel exposure and audience engagement."],
-              [Film, "Get noticed", "Showcase your creativity and business story."],
-              [Trophy, "Win cash prize", "Take home €100 for the top-voted reel."],
-              [UsersRound, "Build credibility", "Gain visibility and trust for your brand."],
-            ].map(([Icon, title, description], index) => {
-              const BenefitIcon = Icon as typeof Film;
-              return (
-                <div key={title as string} className={`flex gap-4 px-4 py-4 ${index > 0 ? "lg:border-l lg:border-white/20" : ""}`}>
-                  <BenefitIcon className="mt-0.5 size-7 shrink-0 text-[#d6ff2c]" />
-                  <div>
-                    <h2 className="font-bold text-white">{title as string}</h2>
-                    <p className="mt-1 text-sm leading-snug text-blue-100/75">{description as string}</p>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </section>
 
