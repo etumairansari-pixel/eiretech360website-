@@ -69,18 +69,15 @@ function VotePage() {
               </p>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-3 sm:flex-row md:w-auto md:flex-col md:items-end">
-              <div className="w-full max-w-72 overflow-hidden border border-[#d6ff2c]/30 bg-black/50 px-3 py-2 sm:max-w-80">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[9px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
-                    Winner&apos;s prize
-                  </span>
-                  <span className="text-[10px] font-semibold text-white/70">Top-voted reel</span>
-                </div>
+              <div className="flex w-full max-w-80 items-center gap-3 border-l-2 border-[#d6ff2c] pl-3 sm:max-w-[22rem]">
                 <img
                   src={contestPrizeImage}
                   alt="€100 winner prize"
-                  className="h-16 w-full object-contain"
+                  className="h-20 w-36 shrink-0 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,.45)]"
                 />
+                <p className="text-xs font-semibold leading-relaxed text-blue-100/85">
+                  Winner&apos;s prize for the<br />top-voted reel
+                </p>
               </div>
               <Link
                 to="/contest"

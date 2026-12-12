@@ -145,17 +145,17 @@ function ContestPage() {
                     <p className="text-sm font-semibold text-white">Open for business reel submissions</p>
                   )}
                 </div>
-                <div className="mt-6 overflow-hidden border border-[#d6ff2c]/25 bg-black/45 px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="mt-6 flex items-center justify-between gap-4 border-y border-white/15 py-3">
+                  <div>
                     <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
                       Winner&apos;s prize
                     </p>
-                    <span className="text-xs font-semibold text-white/75">For the top-voted reel</span>
+                    <p className="mt-1 text-sm font-semibold text-white/75">Awarded to the top-voted reel</p>
                   </div>
                   <img
                     src={contestPrizeImage}
                     alt="€100 winner prize"
-                    className="mt-1 h-24 w-full object-contain"
+                    className="h-20 w-36 shrink-0 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,.45)]"
                   />
                 </div>
                 <Link
