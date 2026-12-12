@@ -1,5 +1,16 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Film, ShieldCheck, Sparkles, Vote } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CheckCircle2,
+  Film,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+  Upload,
+  UsersRound,
+  Vote,
+} from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
@@ -68,104 +79,128 @@ function ContestPage() {
   return (
     <Shell>
       <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
-        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-20 pt-36 text-white md:pb-28 md:pt-44">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_20%,rgba(38,99,210,.36),transparent_29%),radial-gradient(circle_at_4%_88%,rgba(214,255,44,.09),transparent_24%)]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-          <div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.12fr_.88fr] lg:items-center">
-            <div className="max-w-3xl">
-              <p className="mb-6 inline-flex items-center gap-2 border border-[#d6ff2c]/40 bg-[#0b204a]/80 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] text-[#d6ff2c] shadow-[0_10px_30px_rgba(0,0,0,.15)]">
-                <Sparkles size={14} /> {contestCampaign.label || "EireTech360 presents"}
-              </p>
-              <h1 className="text-5xl font-extrabold leading-[.92] tracking-[-.055em] md:text-7xl lg:text-8xl">
-                Show your brand. <span className="text-[#d6ff2c]">Own the moment.</span>
-              </h1>
-              <p className="mt-8 max-w-xl text-lg leading-relaxed text-blue-100/80 md:text-xl">
-                {contestCampaign.description ||
-                  "Post your best business reel on YouTube, Instagram or TikTok. Submit the link, get approved, and bring your community to vote."}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href="#contest-form"
-                  className="inline-flex items-center gap-3 bg-[#d6ff2c] px-5 py-3.5 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
-                >
-                  Submit your reel <ArrowRight size={18} />
-                </a>
-                <Link
-                  to="/contest/vote"
-                  className="inline-flex items-center gap-3 border border-white/25 bg-white/5 px-5 py-3.5 font-bold text-white transition hover:border-[#d6ff2c] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
-                >
-                  View the voting zone <ArrowRight size={18} />
-                </Link>
-              </div>
-              <div className="mt-10 flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
-                {[
-                  ["1", "Post your reel"],
-                  ["2", "Submit the link"],
-                  ["3", "Get votes"],
-                ].map(([number, label]) => (
-                  <span
-                    key={number}
-                    className="inline-flex items-center gap-2 border border-white/15 bg-white/[.045] px-3 py-2"
+        <section className="relative overflow-hidden bg-[#071a40] px-6 pb-10 pt-36 text-white md:pt-40">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_52%_32%,rgba(25,107,227,.3),transparent_22%),radial-gradient(circle_at_96%_28%,rgba(214,255,44,.14),transparent_20%),radial-gradient(circle_at_6%_90%,rgba(0,180,255,.14),transparent_22%)]" />
+          <div className="pointer-events-none absolute left-[34%] top-[18%] size-96 rounded-full border border-[#d6ff2c]/30 blur-[1px]" />
+          <div className="pointer-events-none absolute left-[38%] top-[23%] size-72 rounded-full border border-cyan-300/25" />
+          <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.32fr_.82fr] lg:items-center">
+            <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-center">
+              <div>
+                <p className="inline-flex items-center gap-2 border border-[#d6ff2c]/50 bg-[#0a2048]/75 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] text-[#d6ff2c]">
+                  <Sparkles size={14} /> {contestCampaign.label || "EireTech360 presents"}
+                </p>
+                <h1 className="mt-7 text-5xl font-extrabold leading-[.86] tracking-[-.06em] md:text-7xl">
+                  Brand Reel <span className="block text-[#d6ff2c]">Challenge</span>
+                </h1>
+                <p className="mt-5 text-2xl font-bold leading-tight text-white md:text-3xl">
+                  Show your brand. <span className="italic text-[#d6ff2c]">Own the moment.</span>
+                </p>
+                <p className="mt-6 max-w-xl text-lg leading-relaxed text-blue-100/85">
+                  {contestCampaign.description ||
+                    "Post your business reel, get approved, and bring your audience to vote. The most-voted reel wins an exciting cash prize."}
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a
+                    href="#contest-form"
+                    className="inline-flex items-center gap-3 bg-[#d6ff2c] px-5 py-3.5 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
                   >
-                    <b className="grid size-5 place-items-center bg-[#d6ff2c] text-xs text-[#071a40]">
-                      {number}
-                    </b>
-                    {label}
-                  </span>
-                ))}
+                    <Upload size={18} /> Submit your reel <ArrowRight size={18} />
+                  </a>
+                  <Link
+                    to="/contest/vote"
+                    className="inline-flex items-center gap-3 border border-white/35 bg-white/5 px-5 py-3.5 font-bold text-white transition hover:border-[#d6ff2c] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
+                  >
+                    <Vote size={18} /> View the Voting Zone <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="relative mx-auto hidden w-52 lg:block" aria-hidden="true">
+                <div className="absolute -inset-10 rounded-full border border-[#d6ff2c]/45" />
+                <div className="absolute -inset-4 rounded-full border border-cyan-300/35" />
+                <div className="relative rotate-[6deg] rounded-[2rem] border-[5px] border-slate-200 bg-[#050e25] p-2 shadow-[0_25px_55px_rgba(0,0,0,.55)]">
+                  <div className="mx-auto h-4 w-20 rounded-full bg-slate-900" />
+                  <div className="relative mt-2 h-72 overflow-hidden rounded-[1.45rem] bg-[radial-gradient(circle_at_65%_20%,rgba(214,255,44,.38),transparent_25%),linear-gradient(155deg,#163b8f,#071a40_60%,#0b254f)]">
+                    <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 to-transparent" />
+                    <Film className="absolute left-5 top-6 size-7 text-white" />
+                    <div className="absolute inset-0 grid place-items-center">
+                      <span className="grid size-16 place-items-center rounded-full border-2 border-white bg-white/10 pl-1 text-white backdrop-blur-sm">
+                        <ArrowRight className="size-7 rotate-[-45deg]" />
+                      </span>
+                    </div>
+                    <div className="absolute inset-x-4 bottom-4 flex items-center justify-between text-[10px] font-bold text-white">
+                      <span>0:00 / 0:30</span><span className="text-[#d6ff2c]">YOUR REEL</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="relative mx-auto w-full max-w-md border border-white/15 bg-gradient-to-br from-[#2259c9] via-[#10347d] to-[#081c44] p-2 shadow-[0_32px_90px_rgba(0,0,0,.4)]">
-              <div className="absolute -right-16 -top-16 size-56 rounded-full bg-[#d6ff2c]/20 blur-3xl" />
-              <div className="relative overflow-hidden border border-white/10 bg-[#09245a]/55 p-7 backdrop-blur-sm">
-                <div className="flex items-start justify-between gap-4">
-                  <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d6ff2c]">
-                    {contestCampaign.title || "Brand Reel Challenge"}
+
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-cyan-300/80 bg-[linear-gradient(145deg,rgba(9,76,176,.92),rgba(5,27,78,.97)_68%)] p-6 shadow-[0_25px_70px_rgba(0,0,0,.38)] md:p-8">
+              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-cyan-300/20 blur-3xl" />
+              <div className="relative">
+                <div className="flex items-center justify-center gap-3 border-b border-white/15 pb-4 text-xl font-extrabold uppercase tracking-wide text-white">
+                  <Trophy className="size-7 text-[#d6ff2c]" /> Winner&apos;s prize
+                </div>
+                <img
+                  src={contestPrizeImage}
+                  alt="€100 winner cash prize"
+                  className="mx-auto h-48 w-full max-w-sm object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,.5)]"
+                />
+                <p className="-mt-5 text-center text-xl font-bold text-white">For the top-voted reel</p>
+                <div className="mt-6 space-y-2">
+                  {[
+                    [Film, "Open for business reel submissions"],
+                    [UsersRound, "Public voting — your audience decides"],
+                    [BadgeCheck, "Approved entries appear in the Voting Zone"],
+                  ].map(([Icon, label]) => {
+                    const BenefitIcon = Icon as typeof Film;
+                    return (
+                      <div key={label as string} className="flex items-center gap-3 border border-white/10 bg-[#061940]/55 px-3 py-3 text-sm font-semibold text-blue-50">
+                        <BenefitIcon className="size-5 shrink-0 text-[#d6ff2c]" /> {label as string}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 border border-white/20 bg-white/5 px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
+                    {contestCampaign.endsAt.trim() ? "Campaign closes in" : "Contest status"}
                   </p>
-                  <span className="border border-[#d6ff2c]/40 bg-[#d6ff2c]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#d6ff2c]">
-                    Live
-                  </span>
-                </div>
-                <div className="mt-10 grid size-15 place-items-center border border-white/20 bg-white/10">
-                  <Film className="size-8 text-white" strokeWidth={1.5} />
-                </div>
-                <p className="mt-6 text-3xl font-bold leading-[1.08] tracking-tight">
-                  Give your reel a stage beyond the scroll.
-                </p>
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-blue-100/75">
-                  Approved entries appear in the public Voting Zone. Your audience can watch, then cast one verified vote.
-                </p>
-                <div className="mt-7 border-t border-white/15 pt-5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-100/65">
-                    {contestCampaign.endsAt.trim() ? "Campaign closes in" : "Entries status"}
-                  </p>
-                  {contestCampaign.endsAt.trim() ? (
-                    <ContestCountdown />
-                  ) : (
-                    <p className="text-sm font-semibold text-white">Open for business reel submissions</p>
-                  )}
-                </div>
-                <div className="mt-6 flex items-center justify-between gap-4 border-y border-white/15 py-3">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
-                      Winner&apos;s prize
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-white/75">Awarded to the top-voted reel</p>
+                  <div className="mt-2">
+                    {contestCampaign.endsAt.trim() ? (
+                      <ContestCountdown compact />
+                    ) : (
+                      <p className="text-sm font-semibold text-white">Submissions are open now</p>
+                    )}
                   </div>
-                  <img
-                    src={contestPrizeImage}
-                    alt="€100 winner prize"
-                    className="h-20 w-36 shrink-0 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,.45)]"
-                  />
                 </div>
                 <Link
                   to="/contest/vote"
-                  className="mt-8 inline-flex w-full items-center justify-between bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#d6ff2c] px-5 py-4 font-bold text-[#071a40] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6ff2c]"
                 >
-                  Meet the entries <ArrowRight size={18} />
+                  <UsersRound size={19} /> Meet the entries & vote <ArrowRight size={18} />
                 </Link>
               </div>
             </div>
+          </div>
+          <div className="relative mx-auto mt-10 grid max-w-7xl border-t border-white/15 pt-7 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [Sparkles, "Grow your brand", "Get reel exposure and audience engagement."],
+              [Film, "Get noticed", "Showcase your creativity and business story."],
+              [Trophy, "Win cash prize", "Take home €100 for the top-voted reel."],
+              [UsersRound, "Build credibility", "Gain visibility and trust for your brand."],
+            ].map(([Icon, title, description], index) => {
+              const BenefitIcon = Icon as typeof Film;
+              return (
+                <div key={title as string} className={`flex gap-4 px-4 py-4 ${index > 0 ? "lg:border-l lg:border-white/20" : ""}`}>
+                  <BenefitIcon className="mt-0.5 size-7 shrink-0 text-[#d6ff2c]" />
+                  <div>
+                    <h2 className="font-bold text-white">{title as string}</h2>
+                    <p className="mt-1 text-sm leading-snug text-blue-100/75">{description as string}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
