@@ -1,9 +1,10 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Film, ShieldCheck, Trophy, Upload, Vote } from "lucide-react";
+import { ArrowRight, CheckCircle2, Film, ShieldCheck, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { contestCampaign, headFor } from "@/content";
+import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   contestIsConfigured,
   contestSubmissionFromForm,
@@ -82,16 +83,12 @@ function ContestPage() {
                   Challenge
                 </p>
                 <div className="my-7 h-px bg-white/40" />
-                <p className="text-center text-xs font-black uppercase tracking-[.32em] text-[#d6ff2c]">Win</p>
-                <div className="mt-1 flex items-center justify-center gap-3 text-[#f8ff62]">
-                  <Trophy className="size-10" fill="currentColor" />
-                  <span className="text-6xl font-black leading-none tracking-[-.08em] md:text-7xl">€100</span>
-                  <Trophy className="size-10" fill="currentColor" />
-                </div>
-                <p className="mx-auto mt-4 w-fit -rotate-1 bg-white px-4 py-2 text-sm font-black uppercase tracking-[.18em] text-[#071a40]">
-                  Cash prize
-                </p>
-                <div className="mt-7 flex items-center justify-center gap-2 text-sm font-bold text-white/90">
+                <img
+                  src={contestPrizeImage}
+                  alt="€100 winner cash prize"
+                  className="mx-auto h-36 w-full max-w-xs object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,.3)]"
+                />
+                <div className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/90">
                   Top-voted reel wins it all <ArrowRight className="size-4 text-[#d6ff2c]" />
                 </div>
               </div>
