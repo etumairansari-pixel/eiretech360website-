@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Upload, Vote } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
@@ -73,8 +73,6 @@ function ContestPage() {
           <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
             <div className="relative mx-auto w-full max-w-xl py-8 lg:py-0">
               <div className="relative rotate-[-3deg] rounded-[2.4rem] border-[6px] border-white bg-[#d6ff2c] p-6 text-[#071a40] md:p-9">
-                <span className="absolute -left-5 top-14 size-14 rounded-full bg-[#d6ff2c]" />
-                <span className="absolute -right-4 -top-8 size-24 rounded-full bg-[#c7ed18]" />
                 <p className="relative text-5xl font-black uppercase leading-[.84] tracking-[-.07em] md:text-7xl">
                   Brand reel
                 </p>
@@ -88,12 +86,8 @@ function ContestPage() {
             </div>
 
             <div className="max-w-3xl lg:pl-5">
-              <div className="inline-flex items-center border-2 border-[#ffcf31] bg-[#ffb300] px-4 py-2 text-[#071a40]">
-                <Trophy className="mr-2 size-6" fill="currentColor" />
-                <span className="text-sm font-black uppercase tracking-[.1em]">Win €100 cash prize</span>
-                <img src={contestPrizeImage} alt="€100 winner prize" className="ml-3 h-12 w-20 object-contain" />
-              </div>
-              <h1 className="mt-7 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
+              <img src={contestPrizeImage} alt="€100 winner prize" className="h-28 w-52 object-contain object-left drop-shadow-[0_12px_18px_rgba(0,0,0,.3)]" />
+              <h1 className="mt-4 text-5xl font-extrabold leading-[.93] tracking-[-.055em] md:text-7xl">
                 Show Your Brand.<br />
                 <span className="text-[#d6ff2c]">Own The Moment.</span>
               </h1>
