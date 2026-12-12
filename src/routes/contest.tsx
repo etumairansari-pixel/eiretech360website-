@@ -5,6 +5,7 @@ import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { ContestCountdown } from "@/components/contest/CampaignCountdown";
 import { contestCampaign, headFor } from "@/content";
+import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   contestIsConfigured,
   contestSubmissionFromForm,
@@ -143,6 +144,19 @@ function ContestPage() {
                   ) : (
                     <p className="text-sm font-semibold text-white">Open for business reel submissions</p>
                   )}
+                </div>
+                <div className="mt-6 overflow-hidden border border-[#d6ff2c]/25 bg-black/45 px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
+                      Winner&apos;s prize
+                    </p>
+                    <span className="text-xs font-semibold text-white/75">For the top-voted reel</span>
+                  </div>
+                  <img
+                    src={contestPrizeImage}
+                    alt="€100 winner prize"
+                    className="mt-1 h-24 w-full object-contain"
+                  />
                 </div>
                 <Link
                   to="/contest/vote"

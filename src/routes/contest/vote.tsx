@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { Shell } from "@/components/site/Shell";
 import { contestCampaign, headFor } from "@/content";
+import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   castContestVote,
   contestIsConfigured,
@@ -67,12 +68,27 @@ function VotePage() {
                 can cast one vote across the whole contest.
               </p>
             </div>
-            <Link
-              to="/contest"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
-            >
-              Submit a reel <ArrowRight size={17} />
-            </Link>
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:flex-row md:w-auto md:flex-col md:items-end">
+              <div className="w-full max-w-72 overflow-hidden border border-[#d6ff2c]/30 bg-black/50 px-3 py-2 sm:max-w-80">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[9px] font-bold uppercase tracking-[.16em] text-[#d6ff2c]">
+                    Winner&apos;s prize
+                  </span>
+                  <span className="text-[10px] font-semibold text-white/70">Top-voted reel</span>
+                </div>
+                <img
+                  src={contestPrizeImage}
+                  alt="€100 winner prize"
+                  className="h-16 w-full object-contain"
+                />
+              </div>
+              <Link
+                to="/contest"
+                className="inline-flex shrink-0 items-center justify-center gap-2 border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:border-[#d6ff2c] hover:bg-white/10"
+              >
+                Submit a reel <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
         </section>
 
