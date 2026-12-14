@@ -3092,6 +3092,8 @@
 .dm-nav-logo img {
   width: 218px;
   max-height: 48px;
+  transform: scale(1.15);
+  transform-origin: left center;
 }
 .dm-nav-links {
   gap: 30px;
@@ -3187,6 +3189,7 @@
 @media (min-width: 1024px) and (max-width: 1250px) {
   .dm-nav-logo img {
     width: 190px;
+    transform: none;
   }
   .dm-nav-links {
     gap: 22px;
@@ -3202,6 +3205,7 @@
   }
   .dm-nav-logo img {
     width: 180px;
+    transform: none;
   }
   .dm-nav .dm-nav-cta {
     padding: 0 0 0 16px;
@@ -3217,6 +3221,7 @@
   }
   .dm-nav-logo img {
     width: 160px;
+    transform: none;
   }
   .dm-nav .dm-nav-cta {
     display: none;
