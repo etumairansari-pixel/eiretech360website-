@@ -3090,8 +3090,8 @@
   gap: 32px;
 }
 .dm-nav-logo img {
-  width: 294px;
-  max-height: 64px;
+  width: 218px;
+  max-height: 48px;
 }
 .dm-nav-links {
   gap: 30px;
@@ -3186,8 +3186,7 @@
 }
 @media (min-width: 1024px) and (max-width: 1250px) {
   .dm-nav-logo img {
-    width: 225px;
-    max-height: 54px;
+    width: 190px;
   }
   .dm-nav-links {
     gap: 22px;
@@ -3202,8 +3201,7 @@
     gap: 20px;
   }
   .dm-nav-logo img {
-    width: 190px;
-    max-height: 46px;
+    width: 180px;
   }
   .dm-nav .dm-nav-cta {
     padding: 0 0 0 16px;
@@ -3218,8 +3216,7 @@
     gap: 12px;
   }
   .dm-nav-logo img {
-    width: 170px;
-    max-height: 42px;
+    width: 160px;
   }
   .dm-nav .dm-nav-cta {
     display: none;
