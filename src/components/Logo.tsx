@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import realMark from "@/assets/eiretech-mark-real.png";
 import logoLight from "@/assets/eiretech-logo-light.png";
-import logoDark from "@/assets/eiretech-logo-dark.png";
+import logoSanta from "@/assets/eiretech-logo-santa.png";
 
 /** Official Eire Tech emblem extracted from the supplied master artwork. */
 export function LogoMark({
@@ -42,7 +42,7 @@ export function Logo({
   if (tone === "light") {
     return (
       <img
-        src={logoDark}
+        src={logoSanta}
         alt="EireTech360 digital company"
         width={1000}
         height={217}
@@ -62,7 +62,7 @@ export function Logo({
         className={`${imgBase} block dark:hidden`}
       />
       <img
-        src={logoDark}
+        src={logoSanta}
         alt="EireTech360 digital company"
         width={1000}
         height={217}
