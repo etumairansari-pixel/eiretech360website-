@@ -120,6 +120,33 @@ function makeContactStandalone(html: string) {
 // rendered HTML is usable immediately and a tiny native handler posts the
 // form. This avoids waiting for the full React application to take over a QR
 // visitor's page before they can enter a reel.
+const CONTEST_THEME_SCRIPT = `<script>
+(() => {
+  const button = document.querySelector('.dm-theme-toggle');
+  const apply = (dark) => {
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    if (button) {
+      const label = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      button.setAttribute('aria-pressed', String(dark));
+      button.innerHTML = dark
+        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>'
+        : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
+    }
+  };
+  let saved;
+  try { saved = localStorage.getItem('eiretech-theme'); } catch (_) {}
+  apply(saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+  button?.addEventListener('click', () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    apply(dark);
+    try { localStorage.setItem('eiretech-theme', dark ? 'dark' : 'light'); } catch (_) {}
+  });
+})();
+</script>`;
+
 const CONTEST_FORM_SCRIPT = `<script>
 (() => {
   const form = document.getElementById("contest-form");
@@ -196,10 +223,11 @@ const CONTEST_FORM_SCRIPT = `<script>
 
 function makeContestStandalone(html: string) {
   return html
+    .replace('<div id="shell" style="overflow-y:auto;background:var(--bg,#fff)">', '<div id="shell" style="position:relative;inset:auto;z-index:auto;overflow:visible;background:var(--bg,#fff)">')
     .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
     .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
     .replace(/\s*<div id="root"><\/div>/, "")
-    .replace("</body>", `${CONTEST_FORM_SCRIPT}</body>`);
+    .replace("</body>", `${CONTEST_THEME_SCRIPT}${CONTEST_FORM_SCRIPT}</body>`);
 }
 
 // Voting follows the same progressive-enhancement approach as Contact and the
@@ -336,10 +364,11 @@ const VOTING_FORM_SCRIPT = `<script>
 
 function makeVotingStandalone(html: string) {
   return html
+    .replace('<div id="shell" style="overflow-y:auto;background:var(--bg,#fff)">', '<div id="shell" style="position:relative;inset:auto;z-index:auto;overflow:visible;background:var(--bg,#fff)">')
     .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
     .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
     .replace(/\s*<div id="root"><\/div>/, "")
-    .replace("</body>", `${VOTING_FORM_SCRIPT}</body>`);
+    .replace("</body>", `${CONTEST_THEME_SCRIPT}${VOTING_FORM_SCRIPT}</body>`);
 }
 
 /**

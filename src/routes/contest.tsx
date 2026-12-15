@@ -66,7 +66,7 @@ function ContestPage() {
 
   return (
     <Shell>
-      <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
+      <div className="min-h-screen bg-brand-bg text-brand-text">
         <section className="relative overflow-hidden bg-[#071a40] px-4 pb-7 pt-24 text-white sm:px-6 sm:pb-16 sm:pt-36 md:pb-20 md:pt-40">
           <div className="pointer-events-none absolute -left-32 bottom-[-17rem] size-[38rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />

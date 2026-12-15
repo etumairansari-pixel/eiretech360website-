@@ -66,8 +66,8 @@ const contactKey = "contact";
 const navSource = fs.readFileSync(path.join(rootDir, "src/components/site/Nav.tsx"), "utf8");
 const footerSource = fs.readFileSync(path.join(rootDir, "src/components/site/Footer.tsx"), "utf8");
 assert.ok(
-  navSource.includes('reloadDocument={l.key === "contact"}'),
-  "Navbar contact links must force a full document navigation",
+  navSource.includes('reloadDocument={l.key === "contact" || l.key === "contest"}'),
+  "Navbar contact and contest links must force a full document navigation",
 );
 assert.ok(
   footerSource.includes('reloadDocument={p.key === "contact"}') &&
