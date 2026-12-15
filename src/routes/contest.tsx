@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Film, ShieldCheck, Upload, Vote } from "lucide-react";
+import { ArrowRight, Film, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
 import { Turnstile } from "@/components/contest/Turnstile";
@@ -103,7 +103,7 @@ function ContestPage() {
                 <a href="#contest-form" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#d6ff2c] px-3 py-3 text-xs font-bold text-[#071a40] transition hover:bg-white sm:gap-3 sm:rounded-xl sm:px-5 sm:py-4 sm:text-base">
                   <Upload size={18} /> Submit reel <ArrowRight size={18} />
                 </a>
-                <Link to="/contest/vote" className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-white px-3 py-3 text-xs font-bold text-white transition hover:border-[#d6ff2c] hover:text-[#d6ff2c] sm:gap-3 sm:rounded-xl sm:px-5 sm:py-4 sm:text-base">
+                <Link to="/contest/vote" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#dc2626] px-3 py-3 text-xs font-bold text-white transition hover:bg-[#b91c1c] sm:gap-3 sm:rounded-xl sm:px-5 sm:py-4 sm:text-base">
                   <Vote size={18} /> Vote <ArrowRight size={18} />
                 </Link>
               </div>
@@ -119,41 +119,7 @@ function ContestPage() {
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[.72fr_1.28fr] lg:py-24">
-          <aside className="lg:sticky lg:top-28 lg:h-fit">
-            <p className="text-sm font-bold uppercase tracking-[.18em] text-[#156ac4]">
-              How it works
-            </p>
-            <h2 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight">
-              Your video stays on its original platform.
-            </h2>
-            <p className="mt-5 leading-relaxed text-slate-600">
-              No video file upload, storage bill or slow website. We show a business preview and
-              send viewers to your public reel.
-            </p>
-            <div className="mt-6 rounded-xl border border-[#156ac4]/15 bg-white/70 p-4 text-sm leading-relaxed text-slate-700">
-              <p className="font-bold text-[#071a40]">Before you submit</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-5">
-                <li>Upload your video publicly to YouTube, Instagram or TikTok.</li>
-                <li>Copy its public link and paste it into the form.</li>
-              </ol>
-            </div>
-            <ul className="mt-8 space-y-4 text-sm font-medium text-slate-700">
-              <li className="flex gap-3">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#64a70b]" /> Admin approval
-                before public display
-              </li>
-              <li className="flex gap-3">
-                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#64a70b]" /> One verified
-                email, one contest vote
-              </li>
-              <li className="flex gap-3">
-                <Vote className="mt-0.5 size-5 shrink-0 text-[#64a70b]" /> Votes stay hidden from
-                voter identities
-              </li>
-            </ul>
-          </aside>
-
+        <section className="mx-auto max-w-4xl px-6 py-16 lg:py-24">
           <form id="contest-form" onSubmit={submit} className="dm-contact-form" aria-busy={sending}>
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-6">
               <div>
