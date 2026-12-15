@@ -131,6 +131,13 @@ function ContestPage() {
               No video file upload, storage bill or slow website. We show a business preview and
               send viewers to your public reel.
             </p>
+            <div className="mt-6 rounded-xl border border-[#156ac4]/15 bg-white/70 p-4 text-sm leading-relaxed text-slate-700">
+              <p className="font-bold text-[#071a40]">Before you submit</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5">
+                <li>Upload your video publicly to YouTube, Instagram or TikTok.</li>
+                <li>Copy its public link and paste it into the form.</li>
+              </ol>
+            </div>
             <ul className="mt-8 space-y-4 text-sm font-medium text-slate-700">
               <li className="flex gap-3">
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#64a70b]" /> Admin approval
@@ -154,7 +161,8 @@ function ContestPage() {
                   Submit your business reel
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                  It will stay pending until an EireTech360 admin approves it.
+                  First upload your video publicly to YouTube, Instagram or TikTok, then paste its
+                  link below. It will stay pending until an EireTech360 admin approves it.
                 </p>
               </div>
               <Link
@@ -225,7 +233,7 @@ function ContestPage() {
                   type="url"
                   name="reelUrl"
                   maxLength={500}
-                  placeholder="YouTube, Instagram or TikTok URL"
+                  placeholder="Paste your public YouTube, Instagram or TikTok link"
                 />
               </label>
             </div>
