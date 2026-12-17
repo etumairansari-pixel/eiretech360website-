@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { instagramEmbedUrl } from "./src/lib/reel-preview";
 import {
   applyContent,
   blogDraftsPlugin,
@@ -261,13 +262,17 @@ const VOTING_FORM_SCRIPT = `<script>
     list.innerHTML = '<div class="grid min-h-64 place-items-center rounded-[1.75rem] border border-dashed border-slate-300 bg-white p-8 text-center"><p class="max-w-md text-sm leading-relaxed ' + (kind === "error" ? "text-red-700" : "text-slate-500") + '">' + escape(message) + "</p></div>";
   };
   const hideLoading = () => { if (loadingLabel) loadingLabel.hidden = true; };
+  const instagramEmbedFor = ${instagramEmbedUrl.toString()};
   const card = (entry) => {
     const thumbnail = youtubeThumbnail(entry);
+    const embed = entry.platform === "instagram" && !thumbnail ? instagramEmbedFor(entry.reel_url) : null;
     const poster = thumbnail
       ? '<img class="size-full object-cover" src="' + escape(thumbnail) + '" alt="' + escape(entry.business_name) + ' reel preview" loading="lazy">'
       : '<div class="grid size-full place-items-center p-6 text-center text-white"><span class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold">' + escape(platformLabel(entry.platform)) + ' Reel</span></div>';
     return '<article class="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">' +
-      '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>' +
+      (embed
+        ? '<div class="bg-white"><iframe src="' + escape(embed) + '" title="' + escape(entry.business_name) + ' Instagram reel" loading="lazy" allow="encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:440px;border:0"></iframe><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="block px-4 py-3 text-center text-sm font-bold text-[#156ac4]">Preview unavailable? Watch on Instagram ↗</a></div>'
+        : '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>') +
       '<div class="p-5"><div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#156ac4]">' + escape(platformLabel(entry.platform) + (entry.category ? " · " + entry.category : "")) + '</p><h2 class="mt-2 text-xl font-extrabold leading-tight">' + escape(entry.business_name) + '</h2></div><span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Votes: <span data-vote-count="' + escape(entry.id) + '">' + Number(entry.vote_count || 0) + '</span></span></div>' +
       '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" onclick="window.__eiretechOpenVote(this.dataset.voteEntry,this.dataset.voteName)" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
   };

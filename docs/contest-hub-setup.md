@@ -24,7 +24,11 @@ The server-only `SUPABASE_SERVICE_ROLE_KEY` belongs only in the Edge Function se
 
 In Supabase: **Authentication → Providers → Email**, enable email sign-in. In **Authentication → SMTP settings**, add the existing Hostinger mailbox (for example `vote@eiretech360.com`). Use the Hostinger SMTP host, port, username and mailbox password shown in hPanel.
 
-For a six-digit code (rather than a magic link), set the Supabase email template to include `{{ .Token }}`. The app verifies that token using `verifyOtp(..., { type: "email" })`.
+For a six-digit code, configure **both Confirm signup and Magic link or OTP** templates to use `supabase/templates/voting-otp.html`. New voters receive the signup template; returning voters receive the magic-link template. Both must contain `{{ .Token }}` without a confirmation link, and the Email OTP length must be 6. The app verifies that token using `verifyOtp(..., { type: "email" })`.
+
+On Windows, after `npx supabase login`, run `powershell -NoProfile -File scripts/configure-voting-email.ps1` to update and verify just these remote settings. This preserves the existing SMTP settings. Committing `config.toml` alone does not update the hosted project.
+
+Instagram entries use the public Instagram embed when no thumbnail has been supplied. The account must be public and allow embedding. A direct Watch on Instagram link remains available if the visitor's browser or Instagram blocks the embed.
 
 This is passwordless for the voter: no profile screen and no password. Supabase securely maps the verified email to one authentication identity, and the database allows that identity one total vote in the contest.
 

@@ -5,6 +5,7 @@ import { Turnstile } from "@/components/contest/Turnstile";
 import { Shell } from "@/components/site/Shell";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
+import { instagramEmbedUrl } from "@/lib/reel-preview";
 import {
   castContestVote,
   contestIsConfigured,
@@ -175,9 +176,17 @@ function EmptyVotingZone() {
 
 function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }) {
   const thumbnail = thumbnailForReel(entry);
+  const embed = entry.platform === "instagram" && !thumbnail ? instagramEmbedUrl(entry.reel_url) : null;
   return (
     <article className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">
-      <a
+      {embed ? (
+        <div className="bg-white">
+          <iframe src={embed} title={`${entry.business_name} Instagram reel`} loading="lazy" allow="encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", height: 440, border: 0 }} />
+          <a href={entry.reel_url} target="_blank" rel="noreferrer" className="block px-4 py-3 text-center text-sm font-bold text-[#156ac4]">
+            Preview unavailable? Watch on Instagram ↗
+          </a>
+        </div>
+      ) : <a
         href={entry.reel_url}
         target="_blank"
         rel="noreferrer"
@@ -202,7 +211,7 @@ function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }
             <Play className="ml-0.5 size-5 fill-current" />
           </span>
         </span>
-      </a>
+      </a>}
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
