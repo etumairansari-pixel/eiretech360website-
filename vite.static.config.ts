@@ -5,7 +5,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
-import { instagramEmbedUrl } from "./src/lib/reel-preview";
+import { instagramEmbedUrl, facebookEmbedUrl } from "./src/lib/reel-preview.ts";
+import { platformForReelUrl } from "./supabase/functions/_shared/reel-platform.ts";
 import {
   applyContent,
   blogDraftsPlugin,
@@ -160,16 +161,7 @@ const CONTEST_FORM_SCRIPT = `<script>
   )};
   const key = ${JSON.stringify(staticEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? "")};
 
-  const platformFor = (value) => {
-    try {
-      const url = new URL(String(value || "").trim());
-      if (url.protocol !== "https:" && url.protocol !== "http:") return false;
-      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
-      return host === "youtu.be" || host.endsWith("youtube.com") || host.endsWith("instagram.com") || host.endsWith("tiktok.com");
-    } catch (_) {
-      return false;
-    }
-  };
+  const platformFor = ${platformForReelUrl.toString()};
 
   const show = (kind, message) => {
     if (!status) return;
@@ -184,7 +176,7 @@ const CONTEST_FORM_SCRIPT = `<script>
     const fields = new FormData(form);
     const reelUrl = String(fields.get("reelUrl") || "").trim();
     if (!platformFor(reelUrl)) {
-      show("error", "Please use a public YouTube, Instagram or TikTok reel link.");
+      show("error", "Please use a public YouTube, Instagram, TikTok or Facebook reel link.");
       return;
     }
     if (!endpoint || !key) {
@@ -246,8 +238,9 @@ const VOTING_FORM_SCRIPT = `<script>
   if (!list || !base || !key) return;
 
   const headers = { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
+  const request = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
   const escape = (value) => String(value == null ? "" : value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
-  const platformLabel = (platform) => ({ youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok" }[platform] || "Reel");
+  const platformLabel = (platform) => ({ youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook" }[platform] || "Reel");
   const youtubeThumbnail = (entry) => {
     if (entry.thumbnail_url) return entry.thumbnail_url;
     if (entry.platform !== "youtube") return "";
@@ -263,27 +256,61 @@ const VOTING_FORM_SCRIPT = `<script>
   };
   const hideLoading = () => { if (loadingLabel) loadingLabel.hidden = true; };
   const instagramEmbedFor = ${instagramEmbedUrl.toString()};
+  const facebookEmbedFor = ${facebookEmbedUrl.toString()};
   const card = (entry) => {
     const thumbnail = youtubeThumbnail(entry);
-    const embed = entry.platform === "instagram" && !thumbnail ? instagramEmbedFor(entry.reel_url) : null;
+    const embed = entry.platform === "instagram" ? instagramEmbedFor(entry.reel_url) : entry.platform === "facebook" ? facebookEmbedFor(entry.reel_url) : null;
     const poster = thumbnail
       ? '<img class="size-full object-cover" src="' + escape(thumbnail) + '" alt="' + escape(entry.business_name) + ' reel preview" loading="lazy">'
       : '<div class="grid size-full place-items-center p-6 text-center text-white"><span class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold">' + escape(platformLabel(entry.platform)) + ' Reel</span></div>';
     return '<article class="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">' +
       (embed
-        ? '<div class="bg-white"><iframe src="' + escape(embed) + '" title="' + escape(entry.business_name) + ' Instagram reel" loading="lazy" allow="encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:440px;border:0"></iframe><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="block px-4 py-3 text-center text-sm font-bold text-[#156ac4]">Preview unavailable? Watch on Instagram ↗</a></div>'
+        ? '<div data-preview-holder><button type="button" data-load-preview="' + escape(embed) + '" class="grid aspect-video w-full place-items-center bg-[#09275e] p-6 font-bold text-white">Load ' + escape(platformLabel(entry.platform)) + ' preview</button></div>'
         : '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>') +
       '<div class="p-5"><div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#156ac4]">' + escape(platformLabel(entry.platform) + (entry.category ? " · " + entry.category : "")) + '</p><h2 class="mt-2 text-xl font-extrabold leading-tight">' + escape(entry.business_name) + '</h2></div><span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Votes: <span data-vote-count="' + escape(entry.id) + '">' + Number(entry.vote_count || 0) + '</span></span></div>' +
       '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" onclick="window.__eiretechOpenVote(this.dataset.voteEntry,this.dataset.voteName)" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
   };
 
   let entries = [];
-  const loadEntries = async () => {
+  let page = 0;
+  let hasNext = false;
+  let loading = false;
+  const previous = document.querySelector('[data-contest-prev]');
+  const next = document.querySelector('[data-contest-next]');
+  const pageLabel = document.querySelector('[data-contest-page]');
+  const syncPaging = () => {
+    if (previous) previous.disabled = loading || page === 0;
+    if (next) next.disabled = loading || !hasNext;
+    if (pageLabel) pageLabel.textContent = 'Page ' + (page + 1);
+  };
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-load-preview]');
+    if (!button) return;
+    // Only one heavy third-party player stays active, even with hundreds of entries.
+    list.querySelectorAll('[data-preview-holder] iframe').forEach(frame => frame.remove());
+    list.querySelectorAll('[data-load-preview]').forEach(control => { control.hidden = false; });
+    const frame = document.createElement('iframe');
+    frame.src = button.dataset.loadPreview;
+    frame.title = 'Business reel preview';
+    frame.allow = 'encrypted-media; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.style.cssText = 'width:100%;height:440px;border:0';
+    button.hidden = true;
+    button.parentElement.appendChild(frame);
+  });
+  const loadEntries = async (targetPage = page) => {
+    if (loading) return;
+    loading = true;
+    syncPaging();
     setNotice("Loading approved reels…");
     try {
-      const response = await fetch(base + "/rest/v1/contest_voting_entries?select=id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at&order=created_at.desc&limit=24", { headers });
+      const response = await request(base + "/rest/v1/contest_voting_entries?select=id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at&order=created_at.desc,id.desc&limit=25&offset=" + targetPage * 24, { headers });
       if (!response.ok) throw new Error("Voting entries could not be loaded.");
-      entries = await response.json();
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Voting entries could not be loaded.');
+      entries = rows.slice(0, 24);
+      hasNext = rows.length > 24;
+      page = targetPage;
       if (!entries.length) {
         hideLoading();
         setNotice("The first approved reels are coming soon. Check back soon or submit your own public reel.");
@@ -294,12 +321,16 @@ const VOTING_FORM_SCRIPT = `<script>
     } catch (error) {
       hideLoading();
       setNotice(error instanceof Error ? error.message : "Voting entries could not be loaded.", "error");
+    } finally {
+      loading = false;
+      syncPaging();
     }
   };
 
   const closeModal = () => document.querySelector("[data-vote-modal]")?.remove();
   const showModal = (entry) => {
     closeModal();
+    let verifiedAccessToken = null;
     const modal = document.createElement("div");
     modal.dataset.voteModal = "true";
     modal.className = "fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm";
@@ -315,13 +346,14 @@ const VOTING_FORM_SCRIPT = `<script>
     modal.querySelector("[data-email-form]").addEventListener("submit", async (event) => {
       event.preventDefault(); clearError();
       const form = event.currentTarget;
+      if (form.querySelector('button')?.disabled) return;
       if (!form.reportValidity()) return;
       const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
       const button = form.querySelector("button"); button.disabled = true; button.textContent = "Sending…";
       try {
-        const response = await fetch(base + "/auth/v1/otp", { method: "POST", headers, body: JSON.stringify({ email, create_user: true, email_redirect_to: window.location.origin + "/contest/vote" }) });
+        const response = await request(base + "/auth/v1/otp", { method: "POST", headers, body: JSON.stringify({ email, create_user: true, email_redirect_to: window.location.origin + "/contest/vote" }) });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.msg || result.message || "Could not send a code.");
+        if (!response.ok) throw new Error(response.status === 429 ? "Too many code requests. Please wait a minute before trying again." : result.msg || result.message || "Could not send a code.");
         form.outerHTML = '<form data-code-form class="mt-6 grid gap-4"><input required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="token" placeholder="6-digit code" autocomplete="one-time-code" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xl font-bold tracking-[.35em] outline-none focus:border-[#156ac4] focus:ring-4 focus:ring-[#156ac4]/10"><button type="submit" class="rounded-xl bg-[#64a70b] px-4 py-3 font-bold text-white hover:bg-[#528d09]">Verify and cast my vote</button><button type="button" data-use-other-email class="text-sm font-bold text-[#156ac4]">Use another email</button></form>';
         modal.querySelector("[data-vote-description]").textContent = "Enter the code sent to " + email + ".";
         bindCodeForm(email);
@@ -335,14 +367,18 @@ const VOTING_FORM_SCRIPT = `<script>
       form.querySelector("[data-use-other-email]").addEventListener("click", () => { closeModal(); showModal(entry); });
       form.addEventListener("submit", async (event) => {
         event.preventDefault(); clearError();
+        if (form.querySelector('button[type="submit"]')?.disabled) return;
         if (!form.reportValidity()) return;
         const button = form.querySelector('button[type="submit"]'); button.disabled = true; button.textContent = "Confirming…";
         try {
           const token = String(new FormData(form).get("token") || "").replace(/\\D/g, "");
-          const verified = await fetch(base + "/auth/v1/verify", { method: "POST", headers, body: JSON.stringify({ type: "email", email, token }) });
-          const session = await verified.json().catch(() => ({}));
-          if (!verified.ok || !session.access_token) throw new Error(session.msg || session.message || "That verification code is not valid. Please try again.");
-          const voted = await fetch(base + "/functions/v1/cast-contest-vote", { method: "POST", headers: { ...headers, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ entryId: entry.id }) });
+          if (!verifiedAccessToken) {
+            const verified = await request(base + "/auth/v1/verify", { method: "POST", headers, body: JSON.stringify({ type: "email", email, token }) });
+            const session = await verified.json().catch(() => ({}));
+            if (!verified.ok || !session.access_token) throw new Error(session.msg || session.message || "That verification code is not valid. Please try again.");
+            verifiedAccessToken = session.access_token;
+          }
+          const voted = await request(base + "/functions/v1/cast-contest-vote", { method: "POST", headers: { ...headers, Authorization: "Bearer " + verifiedAccessToken }, body: JSON.stringify({ entryId: entry.id }) });
           const result = await voted.json().catch(() => ({}));
           if (!voted.ok || !result.success) throw new Error(result.error || "Your vote could not be recorded. Please try again shortly.");
           const count = document.querySelector('[data-vote-count="' + entry.id + '"]'); if (count) count.textContent = String(result.voteCount);
@@ -363,6 +399,8 @@ const VOTING_FORM_SCRIPT = `<script>
   };
 
   document.querySelector("[data-contest-refresh]")?.addEventListener("click", (event) => { event.preventDefault(); loadEntries(); });
+  previous?.addEventListener('click', () => { if (page > 0) loadEntries(page - 1); });
+  next?.addEventListener('click', () => { if (hasNext) loadEntries(page + 1); });
   loadEntries();
 })();
 </script>`;

@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { platformForReelUrl as platformForUrl } from "../_shared/reel-platform.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,21 +10,6 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
-type Platform = "youtube" | "instagram" | "tiktok";
-
-function platformForUrl(value: string): Platform | null {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-    if (host === "youtu.be" || host.endsWith("youtube.com")) return "youtube";
-    if (host === "instagram.com" || host.endsWith("instagram.com")) return "instagram";
-    if (host === "tiktok.com" || host.endsWith("tiktok.com")) return "tiktok";
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 function youtubeThumbnail(value: string) {
   try {
@@ -90,7 +76,7 @@ Deno.serve(async (request) => {
       !platform
     ) {
       return Response.json(
-        { error: "Add your business details and a public YouTube, Instagram or TikTok link." },
+        { error: "Add your business details and a public YouTube, Instagram, TikTok or Facebook link." },
         { status: 400, headers: corsHeaders },
       );
     }

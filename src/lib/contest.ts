@@ -1,6 +1,7 @@
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
-export type ReelPlatform = "youtube" | "instagram" | "tiktok";
+import { platformForReelUrl, type ReelPlatform } from "../../supabase/functions/_shared/reel-platform";
+export { platformForReelUrl, type ReelPlatform };
 
 export type ContestEntry = {
   id: string;
@@ -27,22 +28,9 @@ const platformLabels: Record<ReelPlatform, string> = {
   youtube: "YouTube",
   instagram: "Instagram",
   tiktok: "TikTok",
+  facebook: "Facebook",
 };
 
-export function platformForReelUrl(value: string): ReelPlatform | null {
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-
-    if (host === "youtu.be" || host.endsWith("youtube.com")) return "youtube";
-    if (host === "instagram.com" || host.endsWith("instagram.com")) return "instagram";
-    if (host === "tiktok.com" || host.endsWith("tiktok.com")) return "tiktok";
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 export function platformLabel(platform: ReelPlatform) {
   return platformLabels[platform];
@@ -112,6 +100,7 @@ export async function loadApprovedContestEntries(limit = 24, offset = 0): Promis
     .from("contest_voting_entries")
     .select("id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at")
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (error) throw new Error("Voting entries could not be loaded.");

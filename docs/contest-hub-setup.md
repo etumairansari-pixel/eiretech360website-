@@ -1,6 +1,12 @@
 # Brand Reel Challenge — free setup
 
-This feature does **not** upload or host videos. A business posts a public reel on YouTube, Instagram, or TikTok, then submits the link. The website stores only its details and link; viewers watch on the original platform. That keeps the contest free and the Voting Zone fast even with 100+ reels.
+This feature does **not** upload or host videos. A business posts a public reel on YouTube, Instagram, TikTok, or Facebook, then submits the link. The website stores only its details and link. Instagram and canonical Facebook video URLs can be previewed on demand; Facebook share links and fb.watch links remain watchable through the external Watch button.
+
+The Voting Zone shows 24 entries per page with a 25-row lookahead and deterministic creation-date/ID ordering. Only one social player is active at a time. The moderation list supports up to 500 entries. Apply `202612170001_contest_facebook_paging.sql` before deploying the updated submission function.
+
+The hosted Supabase email cap is configured to 300 messages/hour, with the existing 60-second resend cooldown and per-IP OTP protection retained. This is not a guarantee of delivery throughput: Hostinger mailbox quotas and provider throttling still apply. Check the mailbox's actual plan limits before a large campaign. Never load-test real OTP emails or create synthetic production votes.
+
+Run `scripts/verify-contest-scale.mjs` against a local production preview with Playwright available (or `PLAYWRIGHT_MODULE` set). It exercises 300 mock entries, pagination, bounded players, Facebook share submissions, and verified-session reuse after a transient vote failure on desktop and mobile. This checks the UI workflow, not 300 simultaneous production voters.
 
 ## 1. Database and Edge Functions
 

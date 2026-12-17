@@ -707,7 +707,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/contest-entries" && req.method === "GET") {
       const entries = await supabaseAdminRequest(
         "GET",
-        "contest_entries?select=id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at&order=created_at.desc&limit=200",
+        "contest_entries?select=id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at&order=created_at.desc,id.desc&limit=500",
       );
       json(res, 200, { entries: Array.isArray(entries) ? entries : [] });
       return;

@@ -41,7 +41,7 @@ function ContestPage() {
 
     const payload = contestSubmissionFromForm(new FormData(form), turnstileToken);
     if (!platformForReelUrl(payload.reelUrl)) {
-      setErrorMessage("Please use a public YouTube, Instagram or TikTok reel link.");
+      setErrorMessage("Please use a public YouTube, Instagram, TikTok or Facebook reel link.");
       setStatus("error");
       return;
     }
@@ -127,7 +127,7 @@ function ContestPage() {
                   Submit your business reel
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                  First upload your video publicly to YouTube, Instagram or TikTok, then paste its
+                  First upload your video publicly to YouTube, Instagram, TikTok or Facebook, then paste its
                   link below. It will stay pending until an EireTech360 admin approves it.
                 </p>
               </div>
@@ -199,7 +199,7 @@ function ContestPage() {
                   type="url"
                   name="reelUrl"
                   maxLength={500}
-                  placeholder="Paste your public YouTube, Instagram or TikTok link"
+                  placeholder="Paste your public YouTube, Instagram, TikTok or Facebook link"
                 />
               </label>
             </div>

@@ -1,5 +1,8 @@
 project_id = "ovmwpsuwauoowalfwzlf"
 
+[auth.rate_limit]
+email_sent = 300
+
 [auth.email]
 otp_length = 6
 

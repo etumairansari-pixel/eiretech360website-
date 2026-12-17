@@ -115,7 +115,7 @@ export type ContestSubmission = {
   website: string | null;
   category: string | null;
   reel_url: string;
-  platform: "youtube" | "instagram" | "tiktok";
+  platform: "youtube" | "instagram" | "tiktok" | "facebook";
   thumbnail_url: string | null;
   status: "pending" | "approved" | "rejected";
   vote_count: number;

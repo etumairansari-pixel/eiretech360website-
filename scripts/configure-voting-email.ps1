@@ -1,4 +1,5 @@
 # Uses the existing Supabase CLI login without printing or saving its token.
+param([switch]$InspectOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
@@ -34,6 +35,10 @@ $token = if ($env:SUPABASE_ACCESS_TOKEN) { $env:SUPABASE_ACCESS_TOKEN } else { [
 $headers = @{ Authorization = "Bearer $token" }
 $endpoint = 'https://api.supabase.com/v1/projects/ovmwpsuwauoowalfwzlf/config/auth'
 $before = Invoke-RestMethod -Uri $endpoint -Headers $headers
+if ($InspectOnly) {
+  Write-Output ("Auth limits: emails/hour={0}, OTP requests/hour/IP={1}, resendIntervalSeconds={2}, otpLength={3}" -f $before.rate_limit_email_sent, $before.rate_limit_otp, $before.smtp_max_frequency, $before.mailer_otp_length)
+  return
+}
 Write-Output ("Before: signupHasCode={0}, magicLinkHasCode={1}, otpLength={2}" -f ($before.mailer_templates_confirmation_content -match '\.Token\s*\}\}'), ($before.mailer_templates_magic_link_content -match '\.Token\s*\}\}'), $before.mailer_otp_length)
 $template = [string](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../supabase/templates/voting-otp.html'))
 # Patch only the OTP length and the two relevant templates; preserve SMTP and all other auth settings.

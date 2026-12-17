@@ -5,7 +5,7 @@ import { Turnstile } from "@/components/contest/Turnstile";
 import { Shell } from "@/components/site/Shell";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
-import { instagramEmbedUrl } from "@/lib/reel-preview";
+import { instagramEmbedUrl, facebookEmbedUrl } from "@/lib/reel-preview";
 import {
   castContestVote,
   contestIsConfigured,
@@ -33,22 +33,30 @@ function VotePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ContestEntry | null>(null);
+  const [page, setPage] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [previewId, setPreviewId] = useState<string | null>(null);
 
-  const refresh = async () => {
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
     setLoading(true);
     setError(null);
     try {
-      setEntries(await loadApprovedContestEntries());
+      const rows = await loadApprovedContestEntries(25, page * 24);
+      if (!active) return;
+      setEntries(rows.slice(0, 24));
+      setHasNext(rows.length > 24);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Voting entries could not be loaded.");
+      if (active) setError(reason instanceof Error ? reason.message : "Voting entries could not be loaded.");
     } finally {
-      setLoading(false);
+      if (active) setLoading(false);
     }
-  };
-
-  useEffect(() => {
+    };
     void refresh();
-  }, []);
+    return () => { active = false; };
+  }, [page, refreshKey]);
 
   if (!contestCampaign.enabled) return <Navigate to="/" replace />;
 
@@ -105,7 +113,7 @@ function VotePage() {
             </p>
             <button
               data-contest-refresh
-              onClick={() => void refresh()}
+              onClick={() => setRefreshKey((key) => key + 1)}
               className="text-sm font-bold text-[#156ac4] hover:text-[#0c4f9a]"
             >
               Refresh entries
@@ -130,8 +138,13 @@ function VotePage() {
           {!loading && !error && entries.length === 0 ? <EmptyVotingZone /> : null}
           <div data-contest-vote-list className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (
-              <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} />
+              <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} previewOpen={previewId === entry.id} onPreview={(open) => setPreviewId(open ? entry.id : null)} />
             ))}
+          </div>
+          <div data-contest-pagination className="mt-8 flex items-center justify-center gap-4">
+            <button data-contest-prev disabled={loading || page === 0} onClick={() => setPage(page - 1)} className="rounded-lg border px-4 py-3 font-bold disabled:opacity-40">Previous</button>
+            <span data-contest-page aria-live="polite">Page {page + 1}</span>
+            <button data-contest-next disabled={loading || !hasNext} onClick={() => setPage(page + 1)} className="rounded-lg border px-4 py-3 font-bold disabled:opacity-40">Next</button>
           </div>
         </section>
       </div>
@@ -174,16 +187,19 @@ function EmptyVotingZone() {
   );
 }
 
-function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }) {
+function ReelCard({ entry, onVote, previewOpen, onPreview }: { entry: ContestEntry; onVote: () => void; previewOpen: boolean; onPreview: (open: boolean) => void }) {
   const thumbnail = thumbnailForReel(entry);
-  const embed = entry.platform === "instagram" && !thumbnail ? instagramEmbedUrl(entry.reel_url) : null;
+  const embed = entry.platform === "instagram" ? instagramEmbedUrl(entry.reel_url) : entry.platform === "facebook" ? facebookEmbedUrl(entry.reel_url) : null;
   return (
     <article className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">
       {embed ? (
         <div className="bg-white">
-          <iframe src={embed} title={`${entry.business_name} Instagram reel`} loading="lazy" allow="encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", height: 440, border: 0 }} />
+          {previewOpen ? <>
+            <button type="button" onClick={() => onPreview(false)} className="block p-3 text-sm font-bold text-[#156ac4]">Close preview</button>
+            <iframe src={embed} title={`${entry.business_name} reel preview`} loading="lazy" allow="encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", height: 440, border: 0 }} />
+          </> : <button type="button" onClick={() => onPreview(true)} className="grid aspect-video w-full place-items-center bg-[#09275e] p-6 font-bold text-white">Load {platformLabel(entry.platform)} preview</button>}
           <a href={entry.reel_url} target="_blank" rel="noreferrer" className="block px-4 py-3 text-center text-sm font-bold text-[#156ac4]">
-            Preview unavailable? Watch on Instagram ↗
+            Watch on {platformLabel(entry.platform)} ↗
           </a>
         </div>
       ) : <a
