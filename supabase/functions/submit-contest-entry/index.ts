@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { platformForReelUrl as platformForUrl } from "../_shared/reel-platform.ts";
+import { resolveReelShare } from "../_shared/reel-redirect.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -109,9 +110,11 @@ Deno.serve(async (request) => {
       );
     }
 
+    const preview = await resolveReelShare(submission.reel_url);
     const { error: insertError } = await supabase.from("contest_entries").insert({
       ...submission,
       platform,
+      preview_url: preview && platformForUrl(preview) === platform ? preview : null,
       thumbnail_url: platform === "youtube" ? youtubeThumbnail(submission.reel_url) : null,
       status: "pending",
     });

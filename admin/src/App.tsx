@@ -9,6 +9,7 @@ import {
   loadContestSubmissions,
   commitContent,
   setContestSubmissionStatus,
+  saveContestPreview,
   setAt,
   signOut,
   type BuildResult,
@@ -1143,6 +1144,7 @@ function ContestEntryList({
 }) {
   const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
   const [updating, setUpdating] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<{ id: string; message: string } | null>(null);
 
   const update = async (id: string, status: ContestSubmission["status"]) => {
     setUpdating(id);
@@ -1236,6 +1238,34 @@ function ContestEntryList({
                       </a>
                     </td>
                     <td className="px-4 py-3">
+                      <details className="mb-3 text-xs" key={JSON.stringify([entry.age_restricted, entry.thumbnail_url])}>
+                        <summary className="cursor-pointer font-semibold text-brand">
+                          {entry.age_restricted ? "18+ · Edit preview" : "Edit preview"}
+                        </summary>
+                        <form className="mt-2 grid gap-2" onSubmit={async (event) => {
+                          event.preventDefault();
+                          const data = new FormData(event.currentTarget);
+                          setUpdating(entry.id);
+                          setPreviewError(null);
+                          try {
+                            await saveContestPreview(entry.id, data.has("restricted"), String(data.get("cover") || "").trim());
+                            onRefresh();
+                          } catch (error) {
+                            setPreviewError({ id: entry.id, message: error instanceof Error ? error.message : "Could not update preview." });
+                          } finally {
+                            setUpdating(null);
+                          }
+                        }}>
+                          <label>
+                            <input type="checkbox" name="restricted" defaultChecked={entry.age_restricted} /> 18+ · Hide preview
+                          </label>
+                          <label>Cover URL (optional)
+                            <input className="block w-44 border p-2" name="cover" type="url" pattern="https://.+" maxLength={500} placeholder="https://" defaultValue={entry.thumbnail_url || ""} />
+                          </label>
+                          <button className="btn text-xs" disabled={!!updating}>Save preview</button>
+                          {previewError?.id === entry.id && <p role="alert" className="text-bad">{previewError.message}</p>}
+                        </form>
+                      </details>
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                           entry.status === "approved"

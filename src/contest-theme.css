@@ -1,4 +1,72 @@
 /* Shared by React and the native, production voting UI. */
+.contest-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 32rem;
+  overflow: hidden;
+  background: #0b1b39;
+}
+.contest-preview iframe,
+.contest-preview img,
+.contest-preview-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.contest-preview iframe {
+  background: var(--elevated);
+  color-scheme: normal;
+}
+.contest-preview img {
+  object-fit: contain;
+  background: #06102a;
+}
+.contest-preview-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at top, #244679, transparent 80%), #081831;
+  text-align: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.contest-preview-link strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.contest-preview-link:hover span:last-child {
+  text-decoration: underline;
+}
+.contest-preview-link[hidden] {
+  display: none;
+}
+.contest-preview-badge {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.contest-adult-label {
+  background: #bb1833;
+  border-color: #ff8899;
+}
 .contest-voting-page {
   background: var(--surface);
   color: var(--text);

@@ -1,18 +1,17 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight, ExternalLink, MailCheck, Play, ShieldCheck, Trophy, UsersRound, Vote } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { Shell } from "@/components/site/Shell";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
-import { instagramEmbedUrl, facebookEmbedUrl } from "@/lib/reel-preview";
+import { mountReelPreview } from "@/lib/reel-preview";
 import {
   castContestVote,
   contestIsConfigured,
   loadApprovedContestEntries,
   platformLabel,
   requestContestEmailOtp,
-  thumbnailForReel,
   verifyContestEmailOtp,
   type ContestEntry,
 } from "@/lib/contest";
@@ -36,7 +35,6 @@ function VotePage() {
   const [page, setPage] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [previewId, setPreviewId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -138,7 +136,7 @@ function VotePage() {
           {!loading && !error && entries.length === 0 ? <EmptyVotingZone /> : null}
           <div data-contest-vote-list className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (
-              <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} previewOpen={previewId === entry.id} onPreview={(open) => setPreviewId(open ? entry.id : null)} />
+              <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} />
             ))}
           </div>
           <div data-contest-pagination className="mt-8 flex items-center justify-center gap-4">
@@ -187,47 +185,14 @@ function EmptyVotingZone() {
   );
 }
 
-function ReelCard({ entry, onVote, previewOpen, onPreview }: { entry: ContestEntry; onVote: () => void; previewOpen: boolean; onPreview: (open: boolean) => void }) {
-  const thumbnail = thumbnailForReel(entry);
-  const embed = entry.platform === "instagram" ? instagramEmbedUrl(entry.reel_url) : entry.platform === "facebook" ? facebookEmbedUrl(entry.reel_url) : null;
+function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }) {
+  const preview = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (preview.current) return mountReelPreview(preview.current, entry, platformLabel(entry.platform));
+  }, [entry]);
   return (
     <article className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">
-      {embed ? (
-        <div className="bg-white">
-          {previewOpen ? <>
-            <button type="button" onClick={() => onPreview(false)} className="block p-3 text-sm font-bold text-[#156ac4]">Close preview</button>
-            <iframe src={embed} title={`${entry.business_name} reel preview`} loading="lazy" allow="encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", height: 440, border: 0 }} />
-          </> : <button type="button" onClick={() => onPreview(true)} className="grid aspect-video w-full place-items-center bg-[#09275e] p-6 font-bold text-white">Load {platformLabel(entry.platform)} preview</button>}
-          <a href={entry.reel_url} target="_blank" rel="noreferrer" className="block px-4 py-3 text-center text-sm font-bold text-[#156ac4]">
-            Watch on {platformLabel(entry.platform)} ↗
-          </a>
-        </div>
-      ) : <a
-        href={entry.reel_url}
-        target="_blank"
-        rel="noreferrer"
-        className="group relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]"
-      >
-        {thumbnail ? (
-          <img
-            className="size-full object-cover transition duration-500 group-hover:scale-105"
-            src={thumbnail}
-            alt={`${entry.business_name} reel preview`}
-            loading="lazy"
-          />
-        ) : (
-          <div className="grid size-full place-items-center p-6 text-center text-white">
-            <span className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold">
-              {platformLabel(entry.platform)} Reel
-            </span>
-          </div>
-        )}
-        <span className="absolute inset-0 grid place-items-center bg-[#071a40]/0 transition group-hover:bg-[#071a40]/25">
-          <span className="grid size-12 place-items-center rounded-full bg-white text-[#071a40] opacity-0 shadow-xl transition group-hover:opacity-100">
-            <Play className="ml-0.5 size-5 fill-current" />
-          </span>
-        </span>
-      </a>}
+      <div ref={preview} className="contest-preview" />
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>

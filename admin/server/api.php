@@ -781,13 +781,37 @@ if ($action === 'contest-entries' && $method === 'GET') {
         ]);
     }
 
-    $query = '?select=' . rawurlencode('id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at')
-        . '&order=created_at.desc&limit=200';
+    $query = '?select=' . rawurlencode('id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,age_restricted,status,vote_count,created_at,approved_at')
+        . '&order=created_at.desc,id.desc&limit=500';
     $result = supabase('GET', '/rest/v1/contest_entries' . $query);
     if ($result['status'] !== 200 || !is_array($result['body'])) {
         reply(502, ['ok' => false, 'error' => 'Could not read contest entries from Supabase.']);
     }
     reply(200, ['entries' => $result['body']]);
+}
+
+if ($action === 'contest-entry-preview' && $method === 'POST') {
+    if (!defined('SUPABASE_URL') || !defined('SUPABASE_SERVICE_ROLE_KEY')) {
+        reply(503, ['ok' => false, 'error' => 'Contest entries are not configured.']);
+    }
+    $body = request_body();
+    $id = $body['id'] ?? '';
+    $restricted = $body['restricted'] ?? null;
+    $cover = $body['cover'] ?? null;
+    if (!is_string($id) || !preg_match('/^[0-9a-f-]{36}$/i', $id) ||
+        !is_bool($restricted) || !is_string($cover) || strlen($cover) > 500 ||
+        ($cover !== '' && (!filter_var($cover, FILTER_VALIDATE_URL) || strpos($cover, 'https://') !== 0))) {
+        reply(422, ['ok' => false, 'error' => 'Choose a valid entry and use an HTTPS cover URL or leave it empty.']);
+    }
+    $result = supabase('PATCH', '/rest/v1/contest_entries?id=eq.' . rawurlencode($id), [
+        'thumbnail_url' => $cover === '' ? null : $cover,
+        'age_restricted' => $restricted,
+        'updated_at' => gmdate('c'),
+    ]);
+    if ($result['status'] !== 200) {
+        reply(502, ['ok' => false, 'error' => 'Could not update this contest preview.']);
+    }
+    reply(200, ['ok' => true]);
 }
 
 if ($action === 'contest-entry-status' && $method === 'POST') {

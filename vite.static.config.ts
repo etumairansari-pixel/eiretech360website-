@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
-import { instagramEmbedUrl, facebookEmbedUrl } from "./src/lib/reel-preview.ts";
+import { mountReelPreview } from "./src/lib/reel-preview.ts";
 import { platformForReelUrl } from "./supabase/functions/_shared/reel-platform.ts";
 import {
   applyContent,
@@ -241,32 +241,15 @@ const VOTING_FORM_SCRIPT = `<script>
   const request = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
   const escape = (value) => String(value == null ? "" : value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
   const platformLabel = (platform) => ({ youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook" }[platform] || "Reel");
-  const youtubeThumbnail = (entry) => {
-    if (entry.thumbnail_url) return entry.thumbnail_url;
-    if (entry.platform !== "youtube") return "";
-    try {
-      const url = new URL(entry.reel_url);
-      const bits = url.pathname.split("/").filter(Boolean);
-      const id = url.hostname.includes("youtu.be") ? bits[0] : (url.pathname.startsWith("/shorts/") ? bits[1] : url.searchParams.get("v"));
-      return id ? "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg" : "";
-    } catch (_) { return ""; }
-  };
+  const mountPreview = ${mountReelPreview.toString()};
+  let releasePreviews = [];
   const setNotice = (message, kind) => {
     list.innerHTML = '<div class="grid min-h-64 place-items-center rounded-[1.75rem] border border-dashed border-slate-300 bg-white p-8 text-center"><p class="max-w-md text-sm leading-relaxed ' + (kind === "error" ? "text-red-700" : "text-slate-500") + '">' + escape(message) + "</p></div>";
   };
   const hideLoading = () => { if (loadingLabel) loadingLabel.hidden = true; };
-  const instagramEmbedFor = ${instagramEmbedUrl.toString()};
-  const facebookEmbedFor = ${facebookEmbedUrl.toString()};
   const card = (entry) => {
-    const thumbnail = youtubeThumbnail(entry);
-    const embed = entry.platform === "instagram" ? instagramEmbedFor(entry.reel_url) : entry.platform === "facebook" ? facebookEmbedFor(entry.reel_url) : null;
-    const poster = thumbnail
-      ? '<img class="size-full object-cover" src="' + escape(thumbnail) + '" alt="' + escape(entry.business_name) + ' reel preview" loading="lazy">'
-      : '<div class="grid size-full place-items-center p-6 text-center text-white"><span class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold">' + escape(platformLabel(entry.platform)) + ' Reel</span></div>';
     return '<article class="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">' +
-      (embed
-        ? '<div data-preview-holder><button type="button" data-load-preview="' + escape(embed) + '" class="grid aspect-video w-full place-items-center bg-[#09275e] p-6 font-bold text-white">Load ' + escape(platformLabel(entry.platform)) + ' preview</button></div>'
-        : '<a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="relative block aspect-video overflow-hidden bg-gradient-to-br from-[#09275e] to-[#176ac4]">' + poster + '</a>') +
+      '<div class="contest-preview"></div>' +
       '<div class="p-5"><div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-[#156ac4]">' + escape(platformLabel(entry.platform) + (entry.category ? " · " + entry.category : "")) + '</p><h2 class="mt-2 text-xl font-extrabold leading-tight">' + escape(entry.business_name) + '</h2></div><span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Votes: <span data-vote-count="' + escape(entry.id) + '">' + Number(entry.vote_count || 0) + '</span></span></div>' +
       '<div class="mt-5 flex gap-2"><a href="' + escape(entry.reel_url) + '" target="_blank" rel="noreferrer" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-700">Watch ↗</a><button type="button" data-vote-entry="' + escape(entry.id) + '" data-vote-name="' + escape(entry.business_name) + '" onclick="window.__eiretechOpenVote(this.dataset.voteEntry,this.dataset.voteName)" class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]">Vote</button></div></div></article>';
   };
@@ -283,28 +266,15 @@ const VOTING_FORM_SCRIPT = `<script>
     if (next) next.disabled = loading || !hasNext;
     if (pageLabel) pageLabel.textContent = 'Page ' + (page + 1);
   };
-  list.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-load-preview]');
-    if (!button) return;
-    // Only one heavy third-party player stays active, even with hundreds of entries.
-    list.querySelectorAll('[data-preview-holder] iframe').forEach(frame => frame.remove());
-    list.querySelectorAll('[data-load-preview]').forEach(control => { control.hidden = false; });
-    const frame = document.createElement('iframe');
-    frame.src = button.dataset.loadPreview;
-    frame.title = 'Business reel preview';
-    frame.allow = 'encrypted-media; fullscreen';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.style.cssText = 'width:100%;height:440px;border:0';
-    button.hidden = true;
-    button.parentElement.appendChild(frame);
-  });
   const loadEntries = async (targetPage = page) => {
     if (loading) return;
     loading = true;
+    releasePreviews.forEach(release => release());
+    releasePreviews = [];
     syncPaging();
     setNotice("Loading approved reels…");
     try {
-      const response = await request(base + "/rest/v1/contest_voting_entries?select=id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at&order=created_at.desc,id.desc&limit=25&offset=" + targetPage * 24, { headers });
+      const response = await request(base + "/rest/v1/contest_voting_entries?select=id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at,age_restricted,preview_url&order=created_at.desc,id.desc&limit=25&offset=" + targetPage * 24, { headers });
       if (!response.ok) throw new Error("Voting entries could not be loaded.");
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error('Voting entries could not be loaded.');
@@ -318,6 +288,10 @@ const VOTING_FORM_SCRIPT = `<script>
       }
       hideLoading();
       list.innerHTML = entries.map(card).join("");
+      releasePreviews = Array.from(list.querySelectorAll(".contest-preview"), (holder, index) => {
+        const entry = entries[index];
+        return mountPreview(holder, entry, platformLabel(entry.platform));
+      });
     } catch (error) {
       hideLoading();
       setNotice(error instanceof Error ? error.message : "Voting entries could not be loaded.", "error");

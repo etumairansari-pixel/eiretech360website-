@@ -10,6 +10,8 @@ export type ContestEntry = {
   platform: ReelPlatform;
   category: string | null;
   thumbnail_url: string | null;
+  age_restricted: boolean;
+  preview_url: string | null;
   vote_count: number;
   created_at: string;
 };
@@ -36,30 +38,6 @@ export function platformLabel(platform: ReelPlatform) {
   return platformLabels[platform];
 }
 
-function youtubeVideoId(value: string) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-    if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] ?? null;
-    if (host.endsWith("youtube.com")) {
-      if (url.pathname.startsWith("/shorts/")) return url.pathname.split("/")[2] ?? null;
-      return url.searchParams.get("v");
-    }
-  } catch {
-    // The submission function performs the authoritative validation.
-  }
-  return null;
-}
-
-/** A free public thumbnail is available for YouTube. Other platforms get a branded fallback card. */
-export function thumbnailForReel(
-  entry: Pick<ContestEntry, "reel_url" | "platform" | "thumbnail_url">,
-) {
-  if (entry.thumbnail_url) return entry.thumbnail_url;
-  if (entry.platform !== "youtube") return null;
-  const id = youtubeVideoId(entry.reel_url);
-  return id ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : null;
-}
 
 function cleanString(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value.trim() : "";
@@ -98,7 +76,7 @@ export async function loadApprovedContestEntries(limit = 24, offset = 0): Promis
 
   const { data, error } = await supabase
     .from("contest_voting_entries")
-    .select("id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at")
+    .select("id,business_name,reel_url,platform,category,thumbnail_url,vote_count,created_at,age_restricted,preview_url")
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);

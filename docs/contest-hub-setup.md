@@ -1,8 +1,8 @@
 # Brand Reel Challenge — free setup
 
-This feature does **not** upload or host videos. A business posts a public reel on YouTube, Instagram, TikTok, or Facebook, then submits the link. The website stores only its details and link. Instagram and canonical Facebook video URLs can be previewed on demand; Facebook share links and fb.watch links remain watchable through the external Watch button.
+Businesses submit public YouTube, Instagram, TikTok or Facebook links. The Voting Zone shows covers or automatically loads players near the viewport. Players unload when scrolled away. The submission function resolves supported share redirects once and keeps the original link for Watch. Some platforms require sign-in or disable embedding.
 
-The Voting Zone shows 24 entries per page with a 25-row lookahead and deterministic creation-date/ID ordering. Only one social player is active at a time. The moderation list supports up to 500 entries. Apply `202612170001_contest_facebook_paging.sql` before deploying the updated submission function.
+The Voting Zone shows 24 entries per page with a 25-row lookahead and deterministic creation-date/ID ordering. The moderation list supports up to 500 entries. In **Contest entries → Edit preview**, check **18+** for confirmed age restrictions. This hides all media on that card. For public videos without a working embed, enter an approved HTTPS cover image URL. Clear the cover to use the automatic preview.
 
 The hosted Supabase email cap is configured to 300 messages/hour, with the existing 60-second resend cooldown and per-IP OTP protection retained. This is not a guarantee of delivery throughput: Hostinger mailbox quotas and provider throttling still apply. Check the mailbox's actual plan limits before a large campaign. Never load-test real OTP emails or create synthetic production votes.
 
@@ -10,7 +10,7 @@ Run `scripts/verify-contest-scale.mjs` against a local production preview with P
 
 ## 1. Database and Edge Functions
 
-Apply `supabase/migrations/202611170001_create_contest_hub.sql` in the Supabase SQL editor (or with the Supabase CLI). Then deploy both functions:
+Apply the contest migrations in order, including `202612170001_contest_facebook_paging.sql` and `202612170002_contest_previews.sql`, before deploying the updated submission function and site.
 
 ```bash
 supabase functions deploy submit-contest-entry

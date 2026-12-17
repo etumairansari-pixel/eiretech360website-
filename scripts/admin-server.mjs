@@ -707,9 +707,24 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/contest-entries" && req.method === "GET") {
       const entries = await supabaseAdminRequest(
         "GET",
-        "contest_entries?select=id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,status,vote_count,created_at,approved_at&order=created_at.desc,id.desc&limit=500",
+        "contest_entries?select=id,business_name,contact_name,email,website,category,reel_url,platform,thumbnail_url,age_restricted,status,vote_count,created_at,approved_at&order=created_at.desc,id.desc&limit=500",
       );
       json(res, 200, { entries: Array.isArray(entries) ? entries : [] });
+      return;
+    }
+
+    if (url.pathname === "/api/contest-entry-preview" && req.method === "POST") {
+      const { id, restricted, cover } = await readBody(req);
+      if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) ||
+          typeof restricted !== "boolean" || typeof cover !== "string" || cover.length > 500 ||
+          (cover && (!URL.canParse(cover) || !cover.startsWith("https://")))) {
+        json(res, 422, { error: "Choose a valid entry and use an HTTPS cover URL or leave it empty." });
+        return;
+      }
+      await supabaseAdminRequest("PATCH", `contest_entries?id=eq.${id}`, {
+        thumbnail_url: cover || null, age_restricted: restricted, updated_at: new Date().toISOString(),
+      });
+      json(res, 200, { ok: true });
       return;
     }
 

@@ -7,6 +7,11 @@ const rows = Array.from({ length: 300 }, (_, n) => ({
   reel_url: n % 2 ? `https://www.instagram.com/reel/Test_${n}/` : `https://www.facebook.com/reel/${10000 + n}/`,
   vote_count: 0, thumbnail_url: null,
 }));
+Object.assign(rows[0], { age_restricted: true, thumbnail_url: "https://example.org/private.jpg" });
+Object.assign(rows[2], { reel_url: "https://www.facebook.com/share/r/test/", preview_url: "https://www.facebook.com/reel/123456/" });
+Object.assign(rows[3], { platform: "tiktok", reel_url: "https://www.tiktok.com/@test/video/1234567890" });
+Object.assign(rows[4], { platform: "youtube", reel_url: "https://youtu.be/ABCD1234567" });
+Object.assign(rows[5], { thumbnail_url: "https://example.org/cover.jpg" });
 const browser = await chromium.launch({ headless: true });
 try {
   for (const width of [1440, 390]) {
@@ -18,6 +23,10 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
+      if (route.request().resourceType() === "document" && url.origin !== base)
+        return route.fulfill({ contentType: "text/html", body: "<p>Test player</p>" });
+      if (url.hostname === "i.ytimg.com" || url.hostname === "example.org")
+        return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>' });
       if (url.pathname.includes('/rest/v1/contest_voting_entries')) {
         const offset = Number(url.searchParams.get('offset'));
         assert.equal(url.searchParams.get('limit'), '25');
@@ -48,15 +57,28 @@ try {
       const ids = await page.locator('[data-vote-entry]').evaluateAll(nodes => nodes.map(n => n.dataset.voteEntry));
       assert.equal(ids.length, p === 12 ? 12 : 24);
       ids.forEach(id => { assert.ok(!seen.has(id)); seen.add(id); });
-      assert.equal(await page.locator('iframe').count(), 0);
+      const previews = page.locator('.contest-preview');
+      assert.equal(await previews.count(), ids.length);
+      assert.equal(await page.locator('[data-load-preview]').count(), 0);
+      if (p === 0) {
+        assert.equal(await previews.first().innerText().then(t => t.includes("18+")), true);
+        assert.equal(await previews.first().locator('iframe,img').count(), 0);
+        for (const [index, expected] of [[1, 'instagram.com/p/Test_1/embed'], [2, 'facebook.com/plugins/video.php'], [3, 'tiktok.com/player/v1/1234567890'], [4, 'i.ytimg.com/vi/ABCD1234567'], [5, 'example.org/cover.jpg']]) {
+          await previews.nth(index).scrollIntoViewIfNeeded();
+          const src = await previews.nth(index).locator('iframe,img').getAttribute('src', {timeout: 3000});
+          assert.ok(src.includes(expected), src);
+        }
+      }
+      await previews.last().scrollIntoViewIfNeeded();
+      await previews.last().locator('iframe').waitFor({timeout: 3000});
+      assert.ok(await previews.locator('iframe').count() < ids.length, 'Offscreen players should be released');
+      assert.equal(await previews.first().locator('iframe').count(), 0);
       if (p < 12) await page.locator('[data-contest-next]').click();
     }
     assert.equal(seen.size, 300);
     assert.equal(await page.locator('[data-contest-next]').isDisabled(), true);
-    await page.locator('[data-load-preview]').nth(0).click();
-    assert.equal(await page.locator('iframe').count(), 1);
-    await page.locator('[data-load-preview]').nth(1).click();
-    assert.equal(await page.locator('iframe').count(), 1);
+    await page.locator('.contest-preview').first().scrollIntoViewIfNeeded();
+    await page.locator('.contest-preview iframe').first().waitFor();
     await page.locator('[data-vote-entry]').first().click();
     await page.locator('input[type=email]').fill('test@example.com');
     await page.locator('[data-email-form] button').click();
@@ -76,7 +98,7 @@ try {
     await page.getByText('Reel received.', { exact: false }).waitFor();
     assert.equal(submission.reelUrl, 'https://www.facebook.com/share/r/1HGLUb91x9/');
     assert.deepEqual(errors, []);
-    console.log(`${width}px: all 300 entries accessible, 24 cards/page, one active player, OTP/vote retry and Facebook share submission PASS`);
+    console.log(`${width}px: 300 entries, automatic previews, 18+ label, OTP/vote retry and Facebook share submission PASS`);
     await page.close();
   }
 } finally { await browser.close(); }

@@ -117,6 +117,7 @@ export type ContestSubmission = {
   reel_url: string;
   platform: "youtube" | "instagram" | "tiktok" | "facebook";
   thumbnail_url: string | null;
+  age_restricted: boolean;
   status: "pending" | "approved" | "rejected";
   vote_count: number;
   created_at: string;
@@ -195,6 +196,19 @@ export async function loadContestSubmissions(): Promise<ContestSubmission[]> {
     throw new Error(body?.error ?? `Could not load contest entries (${response.status}).`);
   }
   return Array.isArray(body?.entries) ? (body.entries as ContestSubmission[]) : [];
+}
+
+export async function saveContestPreview(id: string, restricted: boolean, cover: string) {
+  const response = await fetch(endpoint("contest-entry-preview"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, restricted, cover }),
+  });
+  if (response.status === 401) throw new NotSignedIn();
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error ?? "Could not save the reel preview.");
+  }
 }
 
 export async function setContestSubmissionStatus(
