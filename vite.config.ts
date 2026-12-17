@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { localContest } from "./scripts/local-contest/plugin.ts";
 import { applyContent, blogDraftsPlugin, contentPath } from "./scripts/content-html.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +38,13 @@ function fillDocuments(): Plugin {
 }
 
 export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  // Only the development server can mount the local vote API. A build never
+  // switches to browser voting because of a developer's local environment.
+  const useLocalDatabase = command === "serve" &&
+    (mode === "contest-preview" || (mode === "development" && env.VITE_LOCAL_CONTEST === "on"));
   const plugins: PluginOption[] = [
+    useLocalDatabase && localContest(),
     fillDocuments(),
     blogDraftsPlugin(),
     tailwindcss(),
@@ -61,10 +68,10 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   plugins.push(react());
 
   // Expose VITE_* vars to both the client and the SSR/Nitro runtime.
-  const env = loadEnv(mode, process.cwd(), "VITE_");
   const define = Object.fromEntries(
     Object.entries(env).map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)]),
   );
+  define["import.meta.env.VITE_LOCAL_VOTING"] = JSON.stringify(useLocalDatabase ? "on" : "off");
 
   return {
     define,

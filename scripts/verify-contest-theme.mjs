@@ -23,7 +23,7 @@ try {
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.pathname.includes('/rest/v1/contest_voting_entries')) return route.fulfill({ json: [{ id: 'test', business_name: 'Business owner', platform: 'facebook', reel_url: 'https://www.facebook.com/share/r/example/', vote_count: 1 }] });
-        if (url.pathname.endsWith('/auth/v1/otp')) return route.fulfill({ json: {} });
+        if (url.pathname.endsWith('/cast-browser-vote')) return route.fulfill({ json: { success: true, voteCount: 2 } });
         return url.origin === base ? route.continue() : route.abort();
       });
       await page.goto(`${base}/contest/vote/index.html`);
@@ -36,16 +36,11 @@ try {
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), theme === 'dark');
       await page.locator('[data-vote-entry]').click();
       await readable(page, '[data-contest-vote-list] article h2', '[data-contest-vote-list] article');
-      await readable(page, '.contest-vote-panel h2', '.contest-vote-panel');
-      await readable(page, '[data-vote-description]', '.contest-vote-panel');
-      await page.locator('input[type=email]').fill('longbusinessowneremailfortesting@example.com');
-      await readable(page, '.contest-vote-panel input');
-      await page.locator('[data-email-form] button').click();
-      await page.locator('input[name=token]').fill('123456');
-      await readable(page, '.contest-vote-panel input');
-      await readable(page, '[data-code-form] button[type=submit]');
-      assert.equal(await page.locator('.contest-vote-panel').evaluate(el => el.scrollWidth <= el.clientWidth), true);
-      console.log(`${width}px ${theme}: page theme, saved preference, card/modal headings, email/OTP input contrast PASS`);
+      await page.locator('.contest-vote-notice[data-success=true]').waitFor({timeout:5000});
+      await readable(page, '.contest-vote-notice');
+      assert.equal(await page.locator('[data-vote-modal],input[type=email]').count(), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      console.log(`${width}px ${theme}: theme, saved preference, card heading and vote confirmation PASS`);
       await page.close();
     }
   }

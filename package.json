@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "contest:local": "vite dev --mode contest-preview --host 127.0.0.1 --port 4188 --strictPort",
     "build": "npm run build:icons && vite build --config vite.static.config.ts && node scripts/verify-static.mjs",
     "build:hosting": "npm run build && npm run build:admin",
     "build:static": "npm run build:icons && vite build --config vite.static.config.ts && node scripts/verify-static.mjs",
@@ -79,6 +80,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@eslint/js": "^9.32.0",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-image": "3.31.4",

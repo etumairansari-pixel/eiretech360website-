@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { mountReelPreview } from "./src/lib/reel-preview.ts";
+import { castBrowserVote } from "./src/lib/browser-vote.ts";
+import { emailVoting } from "./src/lib/voting-mode.ts";
 import { platformForReelUrl } from "./supabase/functions/_shared/reel-platform.ts";
 import {
   applyContent,
@@ -223,12 +225,46 @@ function makeContestStandalone(html: string) {
     .replace("</body>", `${CONTEST_THEME_SCRIPT}${CONTEST_FORM_SCRIPT}</body>`);
 }
 
-// Voting follows the same progressive-enhancement approach as Contact and the
-// reel submission form. The voting route is often opened from a shared reel on
-// a phone, where a delayed React hydration could leave the OTP input looking
-// focused but unable to accept keystrokes. This small native implementation
-// owns the list, OTP modal and vote request, so it remains interactive without
-// the large application runtime.
+// Emit just the active voting flow on the standalone production page.
+const BROWSER_VOTE_ACTION = `
+  const castVote = ${castBrowserVote.toString()};
+  window.__eiretechOpenVote = async (entryId) => {
+    if (voting || loading) return;
+    const entry = entries.find(item => item.id === entryId);
+    const buttons = Array.from(list.querySelectorAll('[data-vote-entry]'));
+    const button = buttons.find(item => item.dataset.voteEntry === entryId);
+    if (!entry || !button) return;
+    voting = true;
+    list.querySelector('.contest-vote-notice')?.remove();
+    const notice = document.createElement('p');
+    notice.className = 'contest-vote-notice';
+    notice.setAttribute('role', 'status');
+    button.parentElement.after(notice);
+    const label = button.textContent;
+    button.textContent = 'Voting…';
+    buttons.forEach(item => item.disabled = true);
+    syncPaging();
+    try {
+      const count = await castVote(entryId, { base, key });
+      entry.vote_count = count;
+      button.closest('article').querySelector('[data-vote-count]').textContent = String(count);
+      notice.dataset.success = 'true';
+      notice.textContent = 'Thank you! Your vote has been recorded.';
+    } catch (error) {
+      notice.dataset.success = 'false';
+      notice.textContent = error?.name === 'TimeoutError' || error instanceof TypeError
+        ? 'Could not confirm your vote. Check your connection and try again.'
+        : error.message || 'Please try again.';
+    } finally {
+      voting = false;
+      buttons.forEach(item => item.disabled = false);
+      button.textContent = label;
+      syncPaging();
+      notice.scrollIntoView({ block: 'nearest' });
+    }
+  };
+`;
+
 const VOTING_FORM_SCRIPT = `<script>
 (() => {
   const base = ${JSON.stringify((staticEnv.VITE_SUPABASE_URL ?? "").replace(/\/$/, ""))};
@@ -258,16 +294,19 @@ const VOTING_FORM_SCRIPT = `<script>
   let page = 0;
   let hasNext = false;
   let loading = false;
+  let voting = false;
+  const refresh = document.querySelector('[data-contest-refresh]');
   const previous = document.querySelector('[data-contest-prev]');
   const next = document.querySelector('[data-contest-next]');
   const pageLabel = document.querySelector('[data-contest-page]');
   const syncPaging = () => {
-    if (previous) previous.disabled = loading || page === 0;
-    if (next) next.disabled = loading || !hasNext;
+    if (previous) previous.disabled = loading || voting || page === 0;
+    if (next) next.disabled = loading || voting || !hasNext;
+    if (refresh) refresh.disabled = loading || voting;
     if (pageLabel) pageLabel.textContent = 'Page ' + (page + 1);
   };
   const loadEntries = async (targetPage = page) => {
-    if (loading) return;
+    if (loading || voting) return;
     loading = true;
     releasePreviews.forEach(release => release());
     releasePreviews = [];
@@ -301,6 +340,7 @@ const VOTING_FORM_SCRIPT = `<script>
     }
   };
 
+  ${emailVoting ? `
   const closeModal = () => document.querySelector("[data-vote-modal]")?.remove();
   const showModal = (entry) => {
     closeModal();
@@ -372,6 +412,7 @@ const VOTING_FORM_SCRIPT = `<script>
     const entry = entries.find((item) => item.id === entryId) || { id: entryId, business_name: name || "this reel" };
     showModal(entry);
   };
+  ` : BROWSER_VOTE_ACTION}
 
   document.querySelector("[data-contest-refresh]")?.addEventListener("click", (event) => { event.preventDefault(); loadEntries(); });
   previous?.addEventListener('click', () => { if (page > 0) loadEntries(page - 1); });
@@ -463,7 +504,7 @@ const contestRouteMeta = [
     slug: "contest/vote",
     path: "/contest/vote",
     title: "Voting Zone | EireTech360 Brand Reel Challenge",
-    description: "Explore approved business reels and cast one verified vote.",
+    description: "Explore approved business reels and vote for your favourite.",
     robots: "noindex, nofollow",
     url: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}/contest/vote`,
     ogImage: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}${contentForStaticRoutes.site.ogImage}`,

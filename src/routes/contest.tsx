@@ -7,6 +7,7 @@ import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   contestIsConfigured,
+  localVoting,
   contestSubmissionFromForm,
   platformForReelUrl,
   submitContestEntry,
@@ -139,7 +140,10 @@ function ContestPage() {
               </Link>
             </div>
 
-            {!contestIsConfigured ? (
+            {localVoting && (
+              <p className="my-4 font-semibold">Local voting preview only. Reel submissions are disabled.</p>
+            )}
+            {!localVoting && !contestIsConfigured ? (
               <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 Local setup mode: connect Supabase and apply the Contest Hub migration before
                 submissions can be accepted.
@@ -226,7 +230,7 @@ function ContestPage() {
             </div>
             <div className="dm-actions">
               <button
-                disabled={sending || !contestIsConfigured}
+                disabled={sending || localVoting || !contestIsConfigured}
                 className="dm-button"
                 type="submit"
               >

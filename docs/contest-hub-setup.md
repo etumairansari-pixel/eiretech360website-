@@ -4,17 +4,27 @@ Businesses submit public YouTube, Instagram, TikTok or Facebook links. The Votin
 
 The Voting Zone shows 24 entries per page with a 25-row lookahead and deterministic creation-date/ID ordering. The moderation list supports up to 500 entries. In **Contest entries → Edit preview**, check **18+** for confirmed age restrictions. This hides all media on that card. For public videos without a working embed, enter an approved HTTPS cover image URL. Clear the cover to use the automatic preview.
 
-The hosted Supabase email cap is configured to 300 messages/hour, with the existing 60-second resend cooldown and per-IP OTP protection retained. This is not a guarantee of delivery throughput: Hostinger mailbox quotas and provider throttling still apply. Check the mailbox's actual plan limits before a large campaign. Never load-test real OTP emails or create synthetic production votes.
+**Current voting mode** uses one click and no email, login or CAPTCHA. The browser posts to `cast-browser-vote`. The Edge Function derives keyed hashes with the existing server key and passes them to the service-only `record_browser_vote` transaction. Each browser has one vote for the whole campaign. Existing OTP votes remain in the totals. There is no browser ID on past email votes, so the two systems cannot identify the same person. Rotating the hash key also changes browser identities.
 
-Run `scripts/verify-contest-scale.mjs` against a local production preview with Playwright available (or `PLAYWRIGHT_MODULE` set). It exercises 300 mock entries, pagination, bounded players, Facebook share submissions, and verified-session reuse after a transient vote failure on desktop and mobile. This checks the UI workflow, not 300 simultaneous production voters.
+Run `scripts/verify-contest-scale.mjs` and `scripts/verify-contest-theme.mjs` against a local production preview with Playwright available (or `PLAYWRIGHT_MODULE` set). They exercise 300 mock entries, pagination, previews, vote retries and duplicate feedback. API calls are mocked.
+
+## Local one-click voting
+
+Run `npm run contest:local` and open [the local Voting Zone](http://127.0.0.1:4188/contest/vote). This dedicated preview uses three sample entries, disables reel submissions and stores votes in an embedded PostgreSQL database under `~/.eiretech360/contest-preview`. Social previews still use the original platforms.
+
+For `npm run dev`, set `VITE_LOCAL_CONTEST=on` in `.env.development.local` and restart for a separate local database in `~/.eiretech360/contest-dev`. Without it, normal development connects to the configured Supabase project. Use the local demo for vote tests.
+
+Voting creates a random browser ID backed by local storage and a 180-day first-party cookie. One browser hash can vote once across all entries. A matching device signature and network triggers a ten-minute cooldown. This signal uses language, time zone, screen characteristics, CPU count, touch support and browser family. People with similar devices on the same network can share a cooldown. Changing devices or clearing storage and waiting can bypass the check.
+
+The local API uses the loopback socket address, limits attempts to 30 per minute and accepts up to eight votes per minute per address. Network and device checks use keyed hashes. Activity records expire logically after ten minutes and are removed on subsequent voting activity. Run `node scripts/local-contest/verify.mjs` for an isolated in-memory test.
 
 ## 1. Database and Edge Functions
 
-Apply the contest migrations in order, including `202612170001_contest_facebook_paging.sql` and `202612170002_contest_previews.sql`, before deploying the updated submission function and site.
+Apply the contest migrations in order through `202612170003_browser_votes.sql`. Deploy the preview and voting functions, release the page, then apply `202612170004_pause_email_voting.sql` to disable the previous voting path.
 
 ```bash
 supabase functions deploy submit-contest-entry
-supabase functions deploy cast-contest-vote
+supabase functions deploy cast-browser-vote
 ```
 
 The public site needs only the existing client-safe values:
@@ -26,7 +36,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 
 The server-only `SUPABASE_SERVICE_ROLE_KEY` belongs only in the Edge Function secrets and the protected admin backend. Never add it to `VITE_` variables or client code.
 
-## 2. Email OTP through the existing Hostinger Business Email
+## 2. Restoring email voting
+
+To revert, set `emailVoting` to `true` in `src/lib/voting-mode.ts`, restore the original `cast-contest-vote` Edge Function if needed and rebuild. At cutover, grant execute on `public.cast_contest_vote(uuid)` to `authenticated` and revoke execute on `public.record_browser_vote(uuid,text,text,text)` from `service_role`. This changes only voting, leaving email authentication available for other features. Check the settings below before reverting.
 
 In Supabase: **Authentication → Providers → Email**, enable email sign-in. In **Authentication → SMTP settings**, add the existing Hostinger mailbox (for example `vote@eiretech360.com`). Use the Hostinger SMTP host, port, username and mailbox password shown in hPanel.
 
@@ -50,7 +62,7 @@ VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key
 TURNSTILE_SECRET_KEY=your_turnstile_secret_key
 ```
 
-The submit function enforces Turnstile automatically when its secret exists. In Supabase **Authentication → Bot and Abuse Protection**, enable CAPTCHA and add the same Turnstile keys; the voting page passes the CAPTCHA token before it asks Supabase to send an OTP. It also has a no-cost database guard: the same email can submit at most three reels every 15 minutes. The database's unique `one email identity / one contest vote` rule protects the final vote.
+Turnstile on business submissions is optional and is enabled by the configured secret. Browser voting does not use Turnstile. The submission function limits a business email to three entries every 15 minutes.
 
 ## 4. Admin moderation
 

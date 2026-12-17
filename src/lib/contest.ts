@@ -2,6 +2,7 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
 import { platformForReelUrl, type ReelPlatform } from "../../supabase/functions/_shared/reel-platform";
 export { platformForReelUrl, type ReelPlatform };
+export const localVoting = import.meta.env.DEV && import.meta.env.VITE_LOCAL_VOTING === "on";
 
 export type ContestEntry = {
   id: string;
@@ -59,6 +60,7 @@ export function contestSubmissionFromForm(
 }
 
 export async function submitContestEntry(payload: ContestSubmission) {
+  if (localVoting) throw new Error("Reel submissions are disabled in this local voting preview.");
   const supabase = await getSupabase();
   if (!supabase) throw new Error("Contest submissions are not configured yet.");
 
@@ -71,6 +73,11 @@ export async function submitContestEntry(payload: ContestSubmission) {
 }
 
 export async function loadApprovedContestEntries(limit = 24, offset = 0): Promise<ContestEntry[]> {
+  if (localVoting) {
+    const response = await fetch("/__contest/entries?offset=" + offset, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("Could not load the local voting preview.");
+    return (await response.json() as ContestEntry[]).slice(0, limit);
+  }
   const supabase = await getSupabase();
   if (!supabase) return [];
 

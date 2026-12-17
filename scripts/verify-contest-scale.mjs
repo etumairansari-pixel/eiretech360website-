@@ -18,6 +18,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     let verificationCalls = 0;
+    const requests = [];
     let voteCalls = 0;
     let submission;
     page.on('pageerror', e => errors.push(e.message));
@@ -32,16 +33,16 @@ try {
         assert.equal(url.searchParams.get('limit'), '25');
         return route.fulfill({ json: rows.slice(offset, offset + 25) });
       }
-      if (url.pathname.endsWith('/auth/v1/otp')) return route.fulfill({ json: {} });
-      if (url.pathname.endsWith('/auth/v1/verify')) {
+      if (url.pathname.includes('/auth/v1/') || url.pathname.endsWith('/cast-contest-vote')) {
         verificationCalls++;
-        return route.fulfill({ json: { access_token: 'test-only-token' } });
+        return route.abort();
       }
-      if (url.pathname.endsWith('/cast-contest-vote')) {
+      if (url.pathname.endsWith('/cast-browser-vote')) {
         voteCalls++;
-        return voteCalls === 1
-          ? route.fulfill({ status: 503, json: { error: 'Temporary test failure' } })
-          : route.fulfill({ json: { success: true, voteCount: 1 } });
+        requests.push(route.request().postDataJSON());
+        if (voteCalls === 1) return route.fulfill({ status: 503, json: { error: 'Temporary test failure' } });
+        if (voteCalls > 2) return route.fulfill({ status: 409, json: { error: 'Duplicate' } });
+        return route.fulfill({ json: { success: true, voteCount: 1 } });
       }
       if (url.pathname.endsWith('/submit-contest-entry')) {
         submission = route.request().postDataJSON();
@@ -79,16 +80,21 @@ try {
     assert.equal(await page.locator('[data-contest-next]').isDisabled(), true);
     await page.locator('.contest-preview').first().scrollIntoViewIfNeeded();
     await page.locator('.contest-preview iframe').first().waitFor();
-    await page.locator('[data-vote-entry]').first().click();
-    await page.locator('input[type=email]').fill('test@example.com');
-    await page.locator('[data-email-form] button').click();
-    await page.locator('input[name=token]').fill('123456');
-    await page.locator('[data-code-form] button[type=submit]').click();
-    await page.getByText('Temporary test failure').waitFor();
-    await page.locator('[data-code-form] button[type=submit]').click();
-    await page.locator('[data-vote-modal]').waitFor({ state: 'detached' });
-    assert.equal(verificationCalls, 1, 'Retry must reuse verification rather than consume OTP twice');
-    assert.equal(voteCalls, 2);
+    const button = page.locator('[data-vote-entry]').first();
+    await button.evaluate(node => { node.click(); node.click(); });
+    await page.getByText('Temporary test failure').waitFor({timeout: 4000});
+    assert.equal(voteCalls, 1);
+    await button.click();
+    await page.getByText('Thank you! Your vote has been recorded.').waitFor({timeout: 4000});
+    assert.equal(await page.locator('[data-vote-count]').first().textContent(), '1');
+    await page.reload();
+    await page.locator('[data-vote-entry]').nth(1).click();
+    await page.getByText('You have already voted in this contest.').waitFor({timeout: 4000});
+    assert.equal(verificationCalls, 0);
+    assert.equal(voteCalls, 3);
+    assert.equal(new Set(requests.map(row => row.browserId)).size, 1);
+    assert.match(requests[0].fingerprint, /^[0-9a-f]{64}$/);
+    assert.equal(await page.locator('[data-vote-modal],input[type=email]').count(), 0);
     await page.goto(`${base}/contest/index.html`);
     for (const [name, value] of Object.entries({ businessName: 'Test business', contactName: 'Test owner', email: 'test@example.com', reelUrl: 'https://www.facebook.com/share/r/1HGLUb91x9/' })) {
       await page.locator(`input[name=${name}]`).fill(value);
@@ -98,7 +104,7 @@ try {
     await page.getByText('Reel received.', { exact: false }).waitFor();
     assert.equal(submission.reelUrl, 'https://www.facebook.com/share/r/1HGLUb91x9/');
     assert.deepEqual(errors, []);
-    console.log(`${width}px: 300 entries, automatic previews, 18+ label, OTP/vote retry and Facebook share submission PASS`);
+    console.log(`${width}px: 300 entries, automatic previews, 18+ label, one-click retry, duplicate handling and Facebook submission PASS`);
     await page.close();
   }
 } finally { await browser.close(); }

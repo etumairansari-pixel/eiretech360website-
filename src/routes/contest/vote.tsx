@@ -6,10 +6,13 @@ import { Shell } from "@/components/site/Shell";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import { mountReelPreview } from "@/lib/reel-preview";
+import { castBrowserVote } from "@/lib/browser-vote";
+import { emailVoting } from "@/lib/voting-mode";
 import {
   castContestVote,
   contestIsConfigured,
   loadApprovedContestEntries,
+  localVoting,
   platformLabel,
   requestContestEmailOtp,
   verifyContestEmailOtp,
@@ -18,7 +21,7 @@ import {
 
 const seo = {
   title: "Voting Zone | EireTech360 Brand Reel Challenge",
-  description: "Explore approved business reels and cast one verified vote.",
+  description: "Explore approved business reels and vote for your favourite.",
   robots: "noindex, nofollow",
 };
 
@@ -35,6 +38,33 @@ function VotePage() {
   const [page, setPage] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const busy = useRef(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ id: string; message: string; ok: boolean } | null>(null);
+
+  async function vote(entry: ContestEntry) {
+    if (emailVoting && !localVoting) {
+      setSelected(entry);
+      return;
+    }
+    if (busy.current) return;
+    busy.current = true;
+    setPending(entry.id);
+    setNotice(null);
+    try {
+      const count = await castBrowserVote(entry.id, localVoting ? undefined : {
+        base: (import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, ""),
+        key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      });
+      setEntries(current => current.map(item => item.id === entry.id ? { ...item, vote_count: count } : item));
+      setNotice({ id: entry.id, ok: true, message: "Thank you! Your vote has been recorded." });
+    } catch (error) {
+      setNotice({ id: entry.id, ok: false, message: error instanceof Error ? error.message : "Please try again." });
+    } finally {
+      busy.current = false;
+      setPending(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -73,8 +103,9 @@ function VotePage() {
                 The <span className="text-[#d6ff2c]">Voting Zone.</span>
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-blue-100/80">
-                Watch the approved business reels on their original platforms. Your verified email
-                can cast one vote across the whole contest.
+                {localVoting || !emailVoting
+                  ? "Choose your favourite reel. One click casts your only vote across the contest."
+                  : "Watch the approved business reels on their original platforms. Your verified email can cast one vote across the whole contest."}
               </p>
             </div>
             <div className="w-full shrink-0 border-2 border-[#ffcf31] bg-[#ffb300] p-4 text-[#071a40] sm:max-w-96 md:w-96">
@@ -107,17 +138,25 @@ function VotePage() {
         <section className="mx-auto max-w-7xl px-6 py-12 md:py-18">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <p className="inline-flex items-center gap-2 text-sm text-slate-600">
-              <ShieldCheck className="size-5 text-[#64a70b]" /> One verified email = one total vote
+              <ShieldCheck className="size-5 text-[#64a70b]" />
+              {localVoting ? "Local preview · One vote per browser" : emailVoting ? "One verified email = one total vote" : "One vote across the entire contest"}
             </p>
             <button
               data-contest-refresh
+              disabled={!!pending || loading}
               onClick={() => setRefreshKey((key) => key + 1)}
               className="text-sm font-bold text-[#156ac4] hover:text-[#0c4f9a]"
             >
               Refresh entries
             </button>
           </div>
-          {!contestIsConfigured ? (
+          {(localVoting || !emailVoting) && (
+            <p className="mb-5 text-sm text-slate-600">
+              {localVoting && "Votes here only count locally. "}
+              When you vote, we save a browser ID in cookies and local storage and check device and network details to prevent repeat votes.
+            </p>
+          )}
+          {!localVoting && !contestIsConfigured ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
               Local setup mode: approved entries will appear here once Supabase is connected and the
               Contest Hub migration is applied.
@@ -136,7 +175,8 @@ function VotePage() {
           {!loading && !error && entries.length === 0 ? <EmptyVotingZone /> : null}
           <div data-contest-vote-list className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (
-              <ReelCard key={entry.id} entry={entry} onVote={() => setSelected(entry)} />
+              <ReelCard key={entry.id} entry={entry} onVote={() => void vote(entry)}
+                pending={pending} notice={notice?.id === entry.id ? notice : null} />
             ))}
           </div>
           <div data-contest-pagination className="mt-8 flex items-center justify-center gap-4">
@@ -146,7 +186,7 @@ function VotePage() {
           </div>
         </section>
       </div>
-      {selected ? (
+      {emailVoting && !localVoting && selected ? (
         <VoteModal
           entry={selected}
           onClose={() => setSelected(null)}
@@ -185,11 +225,20 @@ function EmptyVotingZone() {
   );
 }
 
-function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }) {
+function ReelCard({ entry, onVote, pending, notice }: {
+  entry: ContestEntry;
+  onVote: () => void;
+  pending: string | null;
+  notice: { message: string; ok: boolean } | null;
+}) {
   const preview = useRef<HTMLDivElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (notice) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [notice]);
   useEffect(() => {
     if (preview.current) return mountReelPreview(preview.current, entry, platformLabel(entry.platform));
-  }, [entry]);
+  }, [entry.id, entry.reel_url, entry.preview_url, entry.platform, entry.thumbnail_url, entry.age_restricted, entry.business_name]);
   return (
     <article className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-lg shadow-[#072052]/[.05]">
       <div ref={preview} className="contest-preview" />
@@ -219,12 +268,18 @@ function ReelCard({ entry, onVote }: { entry: ContestEntry; onVote: () => void }
             type="button"
             data-vote-entry={entry.id}
             data-vote-name={entry.business_name}
+            disabled={pending !== null}
             onClick={onVote}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#156ac4] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#0c4f9a]"
           >
-            Vote <Vote className="size-4" />
+            {pending === entry.id ? "Voting…" : "Vote"} <Vote className="size-4" />
           </button>
         </div>
+        {notice && (
+          <p ref={feedback} role="status" className="contest-vote-notice" data-success={notice.ok}>
+            {notice.message}
+          </p>
+        )}
       </div>
     </article>
   );

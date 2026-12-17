@@ -71,6 +71,21 @@
   background: var(--surface);
   color: var(--text);
 }
+.contest-vote-notice {
+  margin-top: 1rem;
+  padding: .8rem 1rem;
+  background: var(--surface);
+  border-left: 4px solid var(--brand-blue-text);
+  color: var(--text);
+  font-size: .9rem;
+}
+.contest-vote-notice[data-success="true"] {
+  border-left-color: var(--brand-green-text);
+}
+.contest-voting-page [data-vote-entry]:disabled {
+  cursor: wait;
+  opacity: .7;
+}
 .contest-voting-page :is(article, .bg-white),
 .contest-vote-modal .contest-vote-panel {
   background: var(--elevated);
