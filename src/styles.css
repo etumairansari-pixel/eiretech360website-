@@ -3,6 +3,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./reference-ui.css";
+@import "./contest-theme.css";
 
 /* Rendering the complete service catalogue is useful for search and for users
    who scroll through it, but the cards below the first viewport do not need a

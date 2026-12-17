@@ -1,0 +1,82 @@
+/* Shared by React and the native, production voting UI. */
+.contest-voting-page {
+  background: var(--surface);
+  color: var(--text);
+}
+.contest-voting-page :is(article, .bg-white),
+.contest-vote-modal .contest-vote-panel {
+  background: var(--elevated);
+  color: var(--text);
+  border-color: var(--border);
+}
+.contest-voting-page article h2,
+.contest-vote-panel h2 {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+:is(.contest-voting-page, .contest-vote-panel) :is(.text-slate-500, .text-slate-600, .text-slate-700) {
+  color: var(--muted);
+}
+:is(.contest-voting-page, .contest-vote-panel) :is(.bg-slate-50, .bg-slate-100) {
+  background: var(--surface);
+}
+:is(.contest-voting-page, .contest-vote-panel) :is(.border-slate-200, .border-slate-300),
+.contest-voting-page [data-contest-pagination] button {
+  border-color: var(--border);
+}
+:is(.contest-voting-page, .contest-vote-panel) :is(a, p, svg, button)[class~="text-[#156ac4]"] {
+  color: var(--brand-blue-text);
+}
+.contest-vote-panel input {
+  background: var(--surface);
+  color: var(--text);
+  caret-color: var(--text);
+  border: 1px solid var(--border);
+  color-scheme: inherit;
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+}
+.contest-vote-panel input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.contest-vote-panel input:focus-visible {
+  outline: 2px solid var(--brand-blue-text);
+  outline-offset: 2px;
+}
+.contest-vote-panel input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--text);
+}
+.contest-vote-panel button[type="submit"] {
+  background: var(--brand-green-text);
+  color: var(--on-brand);
+}
+.contest-vote-panel button[type="submit"]:hover {
+  filter: brightness(0.92);
+}
+.dark .contest-voting-page [data-contest-vote-list] .text-red-700 {
+  color: #fecdd3;
+}
+.contest-vote-panel :is([data-close-vote], button.float-right):hover {
+  color: var(--text);
+}
+.contest-vote-panel [role="alert"] {
+  background: #fff1f2;
+  color: #9f1239;
+}
+.dark .contest-vote-panel [role="alert"] {
+  background: #3f1523;
+  color: #fecdd3;
+}
+.contest-vote-modal {
+  overflow-y: auto;
+}
+.contest-vote-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}

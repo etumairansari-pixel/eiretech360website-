@@ -333,8 +333,9 @@ const VOTING_FORM_SCRIPT = `<script>
     let verifiedAccessToken = null;
     const modal = document.createElement("div");
     modal.dataset.voteModal = "true";
-    modal.className = "fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm";
+    modal.className = "contest-vote-modal fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm";
     modal.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Verify your vote" class="w-full max-w-md rounded-[1.5rem] bg-white p-6 shadow-2xl"><button type="button" data-close-vote class="float-right text-sm font-bold text-slate-500 hover:text-slate-900">Close</button><div class="clear-both"><p class="text-3xl text-[#156ac4]">✉</p><p class="mt-4 text-xs font-bold uppercase tracking-[.18em] text-[#156ac4]">One vote per email</p><h2 class="mt-2 text-2xl font-extrabold">Vote for ' + escape(entry.business_name) + '</h2><p data-vote-description class="mt-2 text-sm leading-relaxed text-slate-600">Enter your email and we’ll send a 6-digit verification code. No password or profile is needed.</p></div><form data-email-form class="mt-6 grid gap-4"><input required type="email" name="email" placeholder="you@email.com" autocomplete="email" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-[#156ac4] focus:ring-4 focus:ring-[#156ac4]/10"><button class="rounded-xl bg-[#156ac4] px-4 py-3 font-bold text-white hover:bg-[#0c4f9a]">Send verification code</button></form><p data-vote-error role="alert" class="hidden mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"></p></div>';
+    modal.querySelector('[role="dialog"]').classList.add('contest-vote-panel');
     // Static pages keep #shell above the document while rendering. Mount the
     // dialog inside it; otherwise the modal is created correctly but sits
     // behind that high-z-index shell and looks as if Vote did nothing.

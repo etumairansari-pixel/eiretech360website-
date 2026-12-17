@@ -62,7 +62,7 @@ function VotePage() {
 
   return (
     <Shell>
-      <div className="min-h-screen bg-[#f5f8fc] text-[#091a35]">
+      <div className="contest-voting-page min-h-screen">
         <section className="relative overflow-hidden bg-[#071a40] px-6 pb-14 pt-36 text-white md:pb-20 md:pt-44">
           <div className="pointer-events-none absolute -right-28 -top-48 size-[32rem] rounded-full border-[2rem] border-[#19325f]" />
           <div className="pointer-events-none absolute -bottom-64 left-12 size-[30rem] rounded-full border-[2rem] border-[#19325f]" />
@@ -315,9 +315,9 @@ function VoteModal({
       role="dialog"
       aria-modal="true"
       aria-label="Verify your vote"
-      className="fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm"
+      className="contest-vote-modal fixed inset-0 z-[100] grid place-items-center bg-[#071a40]/70 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-[1.5rem] bg-white p-6 shadow-2xl">
+      <div className="contest-vote-panel w-full max-w-md rounded-[1.5rem] p-6 shadow-2xl">
         <button
           onClick={onClose}
           className="float-right text-sm font-bold text-slate-500 hover:text-slate-900"
@@ -369,6 +369,7 @@ function VoteModal({
               autoComplete="one-time-code"
             />
             <button
+              type="submit"
               disabled={working}
               className="rounded-xl bg-[#64a70b] px-4 py-3 font-bold text-white hover:bg-[#528d09] disabled:opacity-60"
             >
