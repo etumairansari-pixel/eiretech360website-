@@ -488,7 +488,7 @@ const contentForStaticRoutes = readContent();
 // Contest pages are application-driven rather than content-admin pages, but
 // still need their own static document so a QR visitor does not first receive
 // the home page shell while JavaScript starts.
-const resultOverrides = contestClosed ? { ...resultMeta, h1: `${winner.name} wins ${winner.prize}!` } : {};
+const resultOverrides = contestClosed ? { ...resultMeta, h1: `${winner.name} Wins ${winner.prize}!` } : {};
 const contestRouteMeta = [
   {
     key: "contest",
