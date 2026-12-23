@@ -1,5 +1,13 @@
 # Brand Reel Challenge — free setup
 
+## 2026 final result
+
+The News Peek won 3–1. The one-time `scripts/close-brand-reel-2026.sql` transaction saved the standings in `public.contest_results` and revoked the service role's ability to insert entries and call `record_browser_vote`. It has already run in production. Both Edge Functions return HTTP 410 and the two public pages use the snapshot in `supabase/functions/_shared/contest-result.ts`.
+
+Keep the 2026 records intact when setting up a new contest. Separate its entries, votes and permissions from the closed contest before enabling submissions. The open-contest instructions and browser tests below apply to development and future campaigns.
+
+## Open contest setup
+
 Businesses submit public YouTube, Instagram, TikTok or Facebook links. The Voting Zone shows covers or automatically loads players near the viewport. Players unload when scrolled away. The submission function resolves supported share redirects once and keeps the original link for Watch. Some platforms require sign-in or disable embedding.
 
 The Voting Zone shows 24 entries per page with a 25-row lookahead and deterministic creation-date/ID ordering. The moderation list supports up to 500 entries. In **Contest entries → Edit preview**, check **18+** for confirmed age restrictions. This hides all media on that card. For public videos without a working embed, enter an approved HTTPS cover image URL. Clear the cover to use the automatic preview.

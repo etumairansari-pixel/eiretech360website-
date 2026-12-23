@@ -1,8 +1,11 @@
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { contestClosed, resultMeta } from "../../supabase/functions/_shared/contest-result";
 
 import { platformForReelUrl, type ReelPlatform } from "../../supabase/functions/_shared/reel-platform";
 export { platformForReelUrl, type ReelPlatform };
 export const localVoting = import.meta.env.DEV && import.meta.env.VITE_LOCAL_VOTING === "on";
+export const showResults = contestClosed && !localVoting;
+export { resultMeta };
 
 export type ContestEntry = {
   id: string;

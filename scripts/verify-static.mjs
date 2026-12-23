@@ -34,6 +34,14 @@ const content = {
 const baseline = readJson("content/seo-baseline.json");
 
 const outDir = path.resolve(process.argv[2] ?? path.join(rootDir, "dist-static"));
+for (const route of ["contest", "contest/vote"]) {
+  const html = fs.readFileSync(path.join(outDir, route, "index.html"), "utf8");
+  assert.match(html, /data-contest-result/, route);
+  assert.match(html, /The News Peek/, route);
+  assert.match(html, /€100/, route);
+  assert.match(html, /instagram\.com\/p\/DhEEMqxuiAU\//, route);
+  assert.doesNotMatch(html, /<button\b[^>]*\bdata-vote-entry\b|id="contest-form"|\/functions\/v1\/(cast-browser-vote|submit-contest-entry)/, route);
+}
 const base = content.site.url.replace(/\/$/, "");
 
 const decode = (value) =>

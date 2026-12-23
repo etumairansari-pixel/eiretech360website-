@@ -3,6 +3,7 @@ import { ArrowRight, ExternalLink, MailCheck, Play, ShieldCheck, Trophy, UsersRo
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { Shell } from "@/components/site/Shell";
+import { ContestResult } from "@/components/contest/ContestResult";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import { mountReelPreview } from "@/lib/reel-preview";
@@ -13,6 +14,8 @@ import {
   contestIsConfigured,
   loadApprovedContestEntries,
   localVoting,
+  showResults,
+  resultMeta,
   platformLabel,
   requestContestEmailOtp,
   verifyContestEmailOtp,
@@ -23,11 +26,12 @@ const seo = {
   title: "Voting Zone | EireTech360 Brand Reel Challenge",
   description: "Explore approved business reels and vote for your favourite.",
   robots: "noindex, nofollow",
+  ...(showResults && resultMeta),
 };
 
 export const Route = createFileRoute("/contest/vote")({
   head: () => headFor("contest-vote", seo),
-  component: VotePage,
+  component: showResults ? ContestResult : VotePage,
 });
 
 function VotePage() {

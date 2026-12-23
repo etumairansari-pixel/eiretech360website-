@@ -9,6 +9,7 @@ import { mountReelPreview } from "./src/lib/reel-preview.ts";
 import { castBrowserVote } from "./src/lib/browser-vote.ts";
 import { emailVoting } from "./src/lib/voting-mode.ts";
 import { platformForReelUrl } from "./supabase/functions/_shared/reel-platform.ts";
+import { contestClosed, resultMeta, winner } from "./supabase/functions/_shared/contest-result.ts";
 import {
   applyContent,
   blogDraftsPlugin,
@@ -222,7 +223,7 @@ function makeContestStandalone(html: string) {
     .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
     .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
     .replace(/\s*<div id="root"><\/div>/, "")
-    .replace("</body>", `${CONTEST_THEME_SCRIPT}${CONTEST_FORM_SCRIPT}</body>`);
+    .replace("</body>", `${CONTEST_THEME_SCRIPT}${contestClosed ? "" : CONTEST_FORM_SCRIPT}</body>`);
 }
 
 // Emit just the active voting flow on the standalone production page.
@@ -427,7 +428,7 @@ function makeVotingStandalone(html: string) {
     .replace(/\s*<link\s+rel="modulepreload"[^>]*>/g, "")
     .replace(/\s*<script\s+type="module"[^>]*><\/script>/g, "")
     .replace(/\s*<div id="root"><\/div>/, "")
-    .replace("</body>", `${CONTEST_THEME_SCRIPT}${VOTING_FORM_SCRIPT}</body>`);
+    .replace("</body>", `${CONTEST_THEME_SCRIPT}${contestClosed ? "" : VOTING_FORM_SCRIPT}</body>`);
 }
 
 /**
@@ -487,6 +488,7 @@ const contentForStaticRoutes = readContent();
 // Contest pages are application-driven rather than content-admin pages, but
 // still need their own static document so a QR visitor does not first receive
 // the home page shell while JavaScript starts.
+const resultOverrides = contestClosed ? { ...resultMeta, h1: `${winner.name} wins ${winner.prize}!` } : {};
 const contestRouteMeta = [
   {
     key: "contest",
@@ -498,6 +500,7 @@ const contestRouteMeta = [
     url: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}/contest`,
     ogImage: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}${contentForStaticRoutes.site.ogImage}`,
     h1: "Show your brand. Own the moment.",
+    ...resultOverrides,
   },
   {
     key: "contest-vote",
@@ -509,6 +512,7 @@ const contestRouteMeta = [
     url: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}/contest/vote`,
     ogImage: `${contentForStaticRoutes.site.url.replace(/\/$/, "")}${contentForStaticRoutes.site.ogImage}`,
     h1: "The Voting Zone.",
+    ...resultOverrides,
   },
 ];
 const staticRouteMeta = [...staticRoutes(contentForStaticRoutes), ...contestRouteMeta];

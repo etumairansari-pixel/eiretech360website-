@@ -2,12 +2,15 @@ import { createFileRoute, Link, Navigate, Outlet, useRouterState } from "@tansta
 import { ArrowRight, Film, Upload, Vote } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { Shell } from "@/components/site/Shell";
+import { ContestResult } from "@/components/contest/ContestResult";
 import { Turnstile } from "@/components/contest/Turnstile";
 import { contestCampaign, headFor } from "@/content";
 import contestPrizeImage from "@/assets/contest-prize-100-winner.png";
 import {
   contestIsConfigured,
   localVoting,
+  showResults,
+  resultMeta,
   contestSubmissionFromForm,
   platformForReelUrl,
   submitContestEntry,
@@ -17,6 +20,7 @@ const seo = {
   title: "Brand Reel Challenge | EireTech360",
   description: "Submit your business reel to the EireTech360 Brand Reel Challenge.",
   robots: "noindex, nofollow",
+  ...(showResults && resultMeta),
 };
 
 export const Route = createFileRoute("/contest")({
@@ -34,6 +38,7 @@ function ContestPage() {
 
   if (!contestCampaign.enabled) return <Navigate to="/" replace />;
   if (pathname === "/contest/vote") return <Outlet />;
+  if (showResults) return <ContestResult />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

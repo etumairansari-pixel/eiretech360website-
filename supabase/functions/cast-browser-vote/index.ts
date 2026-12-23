@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isIP } from "node:net";
+import { contestClosed } from "../_shared/contest-result.ts";
 
 const origins = new Set(["https://eiretech360.com", "https://www.eiretech360.com"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -24,6 +25,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
   if (req.method !== "POST") return fail(405, "Method not allowed.");
+  if (contestClosed) return fail(410, "Voting has closed. Refresh this page to see the winner.");
   if (!req.headers.get("content-type")?.startsWith("application/json") ||
       Number(req.headers.get("content-length")) > 1024) return fail(400, "Invalid request.");
 

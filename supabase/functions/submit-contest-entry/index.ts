@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { platformForReelUrl as platformForUrl } from "../_shared/reel-platform.ts";
 import { resolveReelShare } from "../_shared/reel-redirect.ts";
+import { contestClosed } from "../_shared/contest-result.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,6 +58,10 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
+  }
+  if (contestClosed) {
+    return Response.json({ error: "Submissions have closed. Refresh this page to see the winner." },
+      { status: 410, headers: corsHeaders });
   }
 
   try {
