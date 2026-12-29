@@ -30,7 +30,7 @@
     "ctaLabel": "Start a Project"
   },
   "promotion": {
-    "enabled": true,
+    "enabled": false,
     "desktopImage": "/uploads/posters/eiretech360-christmas-desktop-strip-hd-8936x704-c06f5c.webp",
     "mobileImage": "/uploads/posters/eiretech360-christmas-banner-hd-5132x1226-da05fb.webp",
     "alt": "",
