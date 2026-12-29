@@ -36,6 +36,11 @@ const baseline = readJson("content/seo-baseline.json");
 const outDir = path.resolve(process.argv[2] ?? path.join(rootDir, "dist-static"));
 for (const route of ["contest", "contest/vote"]) {
   const html = fs.readFileSync(path.join(outDir, route, "index.html"), "utf8");
+  if (!site.contestCampaign?.enabled) {
+    assert.ok(html.includes('<meta http-equiv="refresh" content="0;url=/">'), `${route} must redirect home when hidden`);
+    assert.doesNotMatch(html, /data-contest-result|contest-form|data-vote-entry|<script\b|The News Peek/i, route);
+    continue;
+  }
   const announcement = html.match(/<section data-contest-result[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
   assert.match(announcement, /The News Peek/, route);
   assert.match(announcement.replace(/<[^>]+>/g, ""), /The News Peek Wins €100!/, route);
@@ -145,6 +150,12 @@ for (const page of content.pages) {
   }
 
   if (page.key === homeKey) {
+    if (!site.contestCampaign?.enabled) {
+      assert.doesNotMatch(html, /href="\/contest(?:\/vote)?\/?"/i, "Hidden contest must stay off the homepage");
+    }
+    if (!site.promotion?.enabled) {
+      assert.doesNotMatch(html, /<section\b[^>]*class="dm-promo-section"/, "Disabled promotion must stay off the homepage");
+    }
     assert.ok(
       html.includes('class="dm-home-hero dm-cinematic-hero"') &&
         html.includes('class="dm-cinematic-media"') &&

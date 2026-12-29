@@ -794,6 +794,20 @@ function prerenderRoutes(): Plugin {
         const file = path.join(outDir, route.file);
         if (!fs.existsSync(file)) continue;
 
+        // Standalone contest pages have no React runtime to follow <Navigate>.
+        // Keep old QR links usable without exposing the disabled campaign.
+        if (!contentForStaticRoutes.contestCampaign?.enabled &&
+            (route.url === "/contest" || route.url === "/contest/vote")) {
+          fs.writeFileSync(file, `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="0;url=/">
+<title>EireTech360</title>
+</head><body><a href="/">Go to the EireTech360 homepage</a></body></html>`);
+          continue;
+        }
+
         const html = fs.readFileSync(file, "utf8");
         if (!STATIC_SHELL.test(html)) {
           throw new Error(`${route.file}: no static #shell to render into`);
